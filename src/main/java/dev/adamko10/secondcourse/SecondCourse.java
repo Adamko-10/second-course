@@ -17,7 +17,9 @@ public final class SecondCourse {
     private static final String UBES_DELIGHT = "ubesdelight";
 
     public SecondCourse(IEventBus modBus, ModContainer container) {
-        container.registerConfig(ModConfig.Type.COMMON, SecondCourseConfig.SPEC);
+        // A server config, because NeoForge sends it to the players: Diegesis asks the client first and holds back the block's own
+        // use, so a client that thinks a station is on while the server has it off would leave the block without any use.
+        container.registerConfig(ModConfig.Type.SERVER, SecondCourseConfig.SPEC);
         // Classes of the mat packages name classes of Ube's Delight, so without that mod they must never be loaded.
         if (hasUbesDelight()) {
             MatStation.register();

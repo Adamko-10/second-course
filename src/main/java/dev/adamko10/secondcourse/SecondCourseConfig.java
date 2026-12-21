@@ -4,7 +4,7 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 
 /**
  * One switch per station. The stations are always registered and ask here each time a player uses a block, because the config is
- * read only after registration; so a change also works without a restart.
+ * read only after registration; so a change also works without a restart. The server decides for everybody.
  */
 public final class SecondCourseConfig {
     private static final ModConfigSpec.BooleanValue MAT;

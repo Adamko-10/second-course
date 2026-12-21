@@ -80,8 +80,9 @@ public final class SliceBehavior implements StationBehavior {
 
     @Override
     public void onOpen(StationView view) {
-        view.setInventoryFilter(stack -> Knives.isKnife(stack) || isSlice(stack));
-        view.showCaption(Component.translatable("second_course.slice.hint"), HINT_SECONDS);
+        view.setInventoryFilter(this::isSlice);
+        boolean lastSlice = plan != null && plan.marks().isEmpty();
+        view.showCaption(Component.translatable(lastSlice ? "second_course.slice.last" : "second_course.slice.hint"), HINT_SECONDS);
         stop();
     }
 
@@ -90,7 +91,7 @@ public final class SliceBehavior implements StationBehavior {
         stop();
     }
 
-    /** The drawer shows the slices next to the knives, so the player sees them arrive. */
+    /** The drawer shows only the slices, as they arrive. Not the knife: the station finds it, and on the cursor it can't be dragged. */
     private boolean isSlice(ItemStack stack) {
         return shown != null && (shown.state().getBlock() instanceof PieBlock pie ? stack.is(pie.getPieSliceItem().getItem())
                 : stack.is(ModItems.CAKE_SLICE.get()));
@@ -162,7 +163,7 @@ public final class SliceBehavior implements StationBehavior {
             }
         }
         LocalPlayer player = Minecraft.getInstance().player;
-        ItemStack tool = player != null && view.isFocused() && progress != null ? Knives.find(player) : ItemStack.EMPTY;
+        ItemStack tool = player != null && view.isFocused() && progress != null && isHandFree(player) ? Knives.find(player) : ItemStack.EMPTY;
         Vector3f cursor = tool.isEmpty() ? null : view.cursorOn(plan.top()).orElse(null);
         if (cursor == null || !byItself && !pressed && !isOverDish(view)) {
             knife.hide(view);
@@ -183,6 +184,12 @@ public final class SliceBehavior implements StationBehavior {
         } else {
             knife.hover(view, plan, nextMark(cursor), cursor, seconds);
         }
+    }
+
+    /** Something else on the cursor stays seen there, or it would look lost; the knife waits until it is put away. */
+    private static boolean isHandFree(LocalPlayer player) {
+        ItemStack carried = player.inventoryMenu.getCarried();
+        return carried.isEmpty() || Knives.isKnife(carried);
     }
 
     /** The dashed line breathes a little, to catch the eye. */

@@ -222,6 +222,14 @@ public final class MatBehavior implements StationBehavior {
         sweepCounts = counts;
     }
 
+    /** A roll by itself that has nothing left to tell the server makes way for the player's hand; one that has goes on. */
+    private boolean isPinFree() {
+        if (!sweepCounts || sweep >= SWEEP_SECONDS / 2) {
+            sweep = -1;
+        }
+        return sweep < 0;
+    }
+
     private void sendRoll(StationView view) {
         nextRollAt = clock + SECONDS_BETWEEN_ROLLS;
         view.sendAction(MatStation.ACTION_ROLL, new CompoundTag());
@@ -267,7 +275,7 @@ public final class MatBehavior implements StationBehavior {
             case START -> {
                 if (stroke.button() == RIGHT) {
                     view.sendAction(MatStation.ACTION_TAKE, new CompoundTag());
-                } else if (stroke.button() == LEFT && sweep < 0 && canRoll(view)) {
+                } else if (stroke.button() == LEFT && isPinFree() && canRoll(view)) {
                     followCursor(view);
                     pressed = true;
                     pressedAt = clock;
@@ -313,7 +321,7 @@ public final class MatBehavior implements StationBehavior {
         if (RollingPins.isPin(stack)) {
             if (button == RIGHT) {
                 view.putAwayCarried();
-            } else if (sweep < 0 && canRoll(view)) {
+            } else if (isPinFree() && canRoll(view)) {
                 startSweep(true);
             }
         } else {

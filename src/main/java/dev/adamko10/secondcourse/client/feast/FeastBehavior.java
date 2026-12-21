@@ -128,10 +128,13 @@ public final class FeastBehavior implements StationBehavior {
         if (!DISH.equals(node) || feast == null) {
             return false;
         }
-        if (feast.hasPortions() && feast.needsContainer() && !feast.isContainer(stack)) {
-            showMissingContainer(view);
+        if (!feast.needsContainer() || !feast.hasPortions() || ItemStack.isSameItem(stack, feast.portion())) {
+            // The last bowl on the cursor becomes a full one there: the next click takes a bowl from the inventory again.
+            useDish(view, FeastServing.ANYWHERE, shift);
+        } else if (feast.isContainer(stack)) {
+            useDish(view, FeastServing.CURSOR, shift);
         } else {
-            useDish(view, feast.needsContainer() ? FeastServing.CURSOR : FeastServing.ANYWHERE, shift);
+            showMissingContainer(view);
         }
         return true;
     }

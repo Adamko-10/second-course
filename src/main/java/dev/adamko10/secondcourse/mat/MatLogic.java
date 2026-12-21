@@ -158,10 +158,6 @@ public final class MatLogic implements StationLogic {
         nextRoll = now + TICKS_BETWEEN_ROLLS;
         lastRecipe = work.recipe();
         effect(station, MatStation.EFFECT_ROLLED, player, used);
-        if (pin.isEmpty()) {
-            sound(station, SoundEvents.ITEM_BREAK, 0.8F, 1.0F);
-            refuse(station, player, "pin_broke");
-        }
         player.getInventory().setChanged();
 
         List<ItemEntity> made = new ArrayList<>(itemsAround(station));
@@ -170,6 +166,11 @@ public final class MatLogic implements StationLogic {
         if (work.left() == 1) {
             int count = made.stream().map(ItemEntity::getItem).filter(stack -> stack.is(work.result().getItem())).mapToInt(ItemStack::getCount).sum();
             effect(station, MatStation.EFFECT_DONE, player, work.result().copyWithCount(Math.clamp(count, 1, MOST_IN_ONE_STACK)));
+        }
+        if (pin.isEmpty()) {
+            // Last, or the line about the finished dish would replace it at once.
+            sound(station, SoundEvents.ITEM_BREAK, 0.8F, 1.0F);
+            refuse(station, player, "pin_broke");
         }
     }
 
