@@ -309,7 +309,9 @@ public final class MatBehavior implements StationBehavior {
             return true;
         }
         if (RollingPins.isPin(stack)) {
-            if (sweep < 0 && canRoll(view)) {
+            if (button == RIGHT) {
+                view.putAwayCarried();
+            } else if (sweep < 0 && canRoll(view)) {
                 startSweep(true);
             }
         } else {
@@ -318,10 +320,20 @@ public final class MatBehavior implements StationBehavior {
         return true;
     }
 
+    /** The scene already shows the player's pin over the mat, so a click on it in the inventory leaves it where it is. */
+    @Override
+    public boolean onInventoryClick(StationView view, int slot, ItemStack stack, int button, boolean shift) {
+        if (RollingPins.isPin(stack)) {
+            say(view, text("pin_ready"));
+            return true;
+        }
+        return StationBehavior.super.onInventoryClick(view, slot, stack, button, shift);
+    }
+
     /** Shift and click in the inventory lays one piece down at once. */
     @Override
     public boolean onInventoryShiftClick(StationView view, int slot, ItemStack stack) {
-        if (stack.isEmpty() || RollingPins.isPin(stack)) {
+        if (stack.isEmpty()) {
             return false;
         }
         put(view, slot);

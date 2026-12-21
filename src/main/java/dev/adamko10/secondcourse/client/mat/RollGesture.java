@@ -2,8 +2,8 @@ package dev.adamko10.secondcourse.client.mat;
 
 /** Turns the way of the cursor over the mat into rolls: one for each real stroke, up or down. Lengths are scene pixels. */
 public final class RollGesture {
-    /** Half the mat: a stroke that rolls the dough and not only touches it. */
-    public static final float STROKE = 7;
+    /** Nearly half the mat: a stroke that rolls the dough and not only touches it. */
+    public static final float STROKE = 5.5F;
     /** A hand shakes: going back less than this is still the same stroke. */
     private static final float SHAKE = 0.6F;
 

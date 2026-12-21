@@ -5,6 +5,7 @@
   "second_course.mat.nothing": "Nothing can be made from this. Right click takes one back.",
   "second_course.mat.ready": "%s. Drag to roll. Rolls left: %s",
   "second_course.mat.made": "Made: %s x%s",
+  "second_course.mat.pin_ready": "Your rolling pin is ready. Drag it over the mat.",
   "second_course.mat.need_pin": "You need a rolling pin in your inventory.",
   "second_course.mat.pin_broke": "Your rolling pin broke.",
   "second_course.mat.full": "The mat is full.",
