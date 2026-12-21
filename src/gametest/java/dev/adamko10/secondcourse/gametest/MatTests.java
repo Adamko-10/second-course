@@ -210,6 +210,22 @@ public final class MatTests {
     }
 
     @GameTest(template = FoundationTests.PLATFORM)
+    public static void matWithAGapStillGivesBack(GameTestHelper outer) {
+        withUbes(outer, helper -> {
+            MatTable table = new MatTable(helper);
+            FakePlayer cook = table.cook(new ItemStack(Items.WHEAT, 3));
+            for (int i = 0; i < 3; i++) {
+                table.put(cook, 1);
+            }
+            check(helper, table.drainFirstPlace().getCount(), 1, "wheat for the hopper");
+            table.take(cook);
+            table.take(cook);
+            check(helper, cook.getInventory().countItem(Items.WHEAT), 2, "wheat given back");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = FoundationTests.PLATFORM)
     public static void matLosesNothingWithAFullInventory(GameTestHelper outer) {
         withUbes(outer, helper -> {
             MatTable table = new MatTable(helper);

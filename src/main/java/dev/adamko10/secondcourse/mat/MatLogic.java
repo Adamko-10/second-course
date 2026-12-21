@@ -109,7 +109,7 @@ public final class MatLogic implements StationLogic {
     }
 
     private void take(StationContext station, Player player, BakingMatBlockEntityImpl mat) {
-        if (mat.isEmpty()) {
+        if (MatRecipes.isBare(mat)) {
             return;
         }
         if (MatRecipes.isRolling(mat)) {
@@ -135,7 +135,7 @@ public final class MatLogic implements StationLogic {
 
     private void roll(StationContext station, Player player, BakingMatBlockEntityImpl mat) {
         long now = station.level().getGameTime();
-        if (now < nextRoll || mat.isEmpty()) {
+        if (now < nextRoll || MatRecipes.isBare(mat)) {
             return;
         }
         Optional<MatRecipes.Work> found = MatRecipes.work(station.level(), mat, lastRecipe);
@@ -198,7 +198,7 @@ public final class MatLogic implements StationLogic {
             refuse(station, player, "finish_first");
             return;
         }
-        while (!mat.isEmpty()) {
+        while (!MatRecipes.isBare(mat)) {
             give(player, mat.removeItem().copy());
         }
         List<ItemStack> pieces = gather(player.getInventory().items, recipe.value().getIngredients(), player.hasInfiniteMaterials());

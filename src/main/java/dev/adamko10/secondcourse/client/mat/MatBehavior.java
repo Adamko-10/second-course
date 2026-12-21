@@ -72,6 +72,7 @@ public final class MatBehavior implements StationBehavior {
     private float soundWay;
     private float messageUntil;
     private boolean lineIsOld = true;
+    private boolean wasFocused;
 
     public MatBehavior(StationView view) {
         pin = new RollingPinView(view);
@@ -103,12 +104,13 @@ public final class MatBehavior implements StationBehavior {
         book.onClose(view);
         pressed = false;
         sweep = -1;
-        showWork(view);
     }
 
     @Override
     public void tick(StationView view) {
-        if (look(view)) {
+        boolean changed = look(view);
+        if (changed || view.isFocused() != wasFocused) {
+            wasFocused = view.isFocused();
             showWork(view);
             lineIsOld = true;
         }

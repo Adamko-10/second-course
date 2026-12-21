@@ -36,6 +36,11 @@ public final class MatRecipes {
         return mat.getBlockState().getValue(BakingMatBlock.PROCESSING);
     }
 
+    /** Nothing lies on the mat. Its own isEmpty looks at the first place only, which a hopper may have cleared alone. */
+    public static boolean isBare(BakingMatBlockEntityImpl mat) {
+        return contents(mat).isEmpty();
+    }
+
     /** What lies on the mat, without the gaps. */
     public static List<ItemStack> contents(BakingMatBlockEntityImpl mat) {
         return mat.getItems().stream().filter(stack -> !stack.isEmpty()).toList();
@@ -47,7 +52,7 @@ public final class MatRecipes {
      * @param last the recipe of the roll before, tried first as the mat itself does; may be null
      */
     public static Optional<Work> work(Level level, BakingMatBlockEntityImpl mat, RecipeHolder<BakingMatRecipeImpl> last) {
-        if (mat.isEmpty()) {
+        if (isBare(mat)) {
             return Optional.empty();
         }
         return level.getRecipeManager()

@@ -84,6 +84,11 @@ final class MatTable {
         return MatStation.matAt(helper.getLevel(), pos);
     }
 
+    /** What a hopper under the mat does to its first place. */
+    ItemStack drainFirstPlace() {
+        return mat().getInventory().extractItem(0, 1, false);
+    }
+
     int lying() {
         return mat().getItemsQuantity();
     }
