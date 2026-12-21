@@ -3,6 +3,12 @@
 
 
   "second_course.feast.title": "Feast",
+  "second_course.feast.left": "Portions left: %s of %s",
+  "second_course.feast.need": "You need: %s",
+  "second_course.feast.serve_with": "Take a portion. You need: %s",
+  "second_course.feast.take": "Take a portion",
+  "second_course.feast.clear": "The dish is empty. Click to clear it away",
+  "second_course.feast.own_way": "This dish is served in its own way: right click it",
 
 
   "second_course.slice.title": "Pie and cake",
