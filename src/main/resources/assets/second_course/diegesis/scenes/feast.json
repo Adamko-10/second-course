@@ -1,9 +1,46 @@
 {
   "$schema": "https://raw.githubusercontent.com/Pocky-l/diegesis/main/docs/schema/scene.schema.json",
+  "$comment": "The dish is the block itself. dish is what the mouse finds, hand the bowl that follows the mouse, portion_N the row of portions in front of the dish (moved into place by PortionRow).",
+  "work_plane": 8,
   "camera": {
     "position": [8, 37, -21],
-    "target": [8, 2.5, 8],
-    "fov": 30
+    "target": [8, 3, 7],
+    "fov": 34
   },
-  "nodes": []
+  "interface": {
+    "hide_player": true,
+    "inventory_panel": false
+  },
+  "inventory_drawer": {
+    "side": "bottom",
+    "style": "minimal",
+    "always_open": true,
+    "compact": true,
+    "background": "#00000000",
+    "slot_color": "#8C1E140C"
+  },
+  "nodes": [
+    {
+      "id": "dish",
+      "collider": {"from": [1, 0, 1], "to": [15, 10, 15]},
+      "takes_items": true
+    },
+    {
+      "id": "hand",
+      "pos": [8, 0, 8],
+      "rotation": [50, 0, 0],
+      "scale": 0.5,
+      "pickable": false,
+      "hidden": true
+    },
+    {
+      "id": "portion",
+      "pos": [8, 1.6, -2],
+      "rotation": [50, 0, 0],
+      "scale": 0.2,
+      "repeat": {"count": [10, 1, 1], "step": [0, 0, 0]},
+      "pickable": false,
+      "hidden": true
+    }
+  ]
 }
