@@ -64,6 +64,13 @@ final class Knife {
         in = false;
     }
 
+    /** The scene was built anew: what was shown before is gone from it. */
+    void forget() {
+        visible = false;
+        in = false;
+        item = null;
+    }
+
     /** Over the pastry, with nothing pressed: at the mouse, or right over a mark close to it. {@code mark} may be null. */
     void hover(StationView view, CutPlan plan, CutPlan.Mark mark, Vector3f cursor, float seconds) {
         Vector3f to = new Vector3f(cursor);

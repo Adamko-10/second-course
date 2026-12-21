@@ -66,9 +66,10 @@ record CutPlan(Pastry pastry, List<Mark> marks, float top, Vector3f middle, Vect
     }
 
     static CutPlan of(StationView view, Pastry pastry) {
-        Level level = view.level();
-        BlockPos pos = view.pos();
-        SceneFrame frame = new SceneFrame(view);
+        return of(view.level(), view.pos(), new SceneFrame(view.pos(), view::toWorld), pastry);
+    }
+
+    static CutPlan of(Level level, BlockPos pos, SceneFrame frame, Pastry pastry) {
         VoxelShape before = pastry.state().getShape(level, pos);
         VoxelShape after = pastry.isLastSlice() ? Shapes.empty() : pastry.with(pastry.gone() + 1).state().getShape(level, pos);
         VoxelShape lost = Shapes.join(before, after, BooleanOp.ONLY_FIRST);

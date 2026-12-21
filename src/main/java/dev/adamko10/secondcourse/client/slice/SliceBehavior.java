@@ -14,6 +14,8 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.FastColor;
+import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.CakeBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -37,6 +39,9 @@ public final class SliceBehavior implements StationBehavior {
     private static final float NOTE_SECONDS = 2;
     /** A sound and a few crumbs each time the knife has gone this far, pixels. */
     private static final float RASP_EVERY = 2;
+    private static final float GUIDE_ALPHA = 0.75F;
+    private static final float GUIDE_PULSE = 0.2F;
+    private static final float GUIDE_PACE = 4;
     private static final int CRUMB_COLOR = 0xFFD9A860;
     private static final int CRUMBS = 2;
     private static final int LAST_CRUMBS = 10;
@@ -69,6 +74,7 @@ public final class SliceBehavior implements StationBehavior {
     @Override
     public void onSceneReady(StationView view) {
         shown = null;
+        knife.forget();
         refresh(view);
     }
 
@@ -117,11 +123,18 @@ public final class SliceBehavior implements StationBehavior {
         // A button still held goes on with the next slice only after it is let go, or one long drag would cut the whole pie.
         stop();
         drawLines(view);
+        if (plan.marks().isEmpty() && view.isFocused()) {
+            view.showCaption(Component.translatable("second_course.slice.last"), HINT_SECONDS);
+        }
     }
 
     private void drawLines(StationView view) {
         linesForMe = view.isFocused();
         boolean seen = progress != null && linesForMe;
+        view.node("guide_edge").ifPresent(node -> {
+            node.setShape(seen ? CutLines.guideEdge(plan, progress) : null, CutLines.GROOVE_TEXTURE);
+            node.setVisible(seen);
+        });
         view.node("guide").ifPresent(node -> {
             node.setShape(seen ? CutLines.guide(plan, progress) : null, CutLines.GUIDE_TEXTURE);
             node.setVisible(seen);
@@ -139,7 +152,15 @@ public final class SliceBehavior implements StationBehavior {
             drawLines(view);
         }
         loose.frame(seconds);
-        waiting = Math.max(0, waiting - seconds);
+        view.node("guide").ifPresent(node -> node.setTint(guideTint(view.age())));
+        if (waiting > 0) {
+            waiting -= seconds;
+            if (waiting <= 0 && progress != null) {
+                // Refused, or somebody else's turn came first: the lines come back for another try.
+                progress = new CutProgress(plan.marks());
+                drawLines(view);
+            }
+        }
         LocalPlayer player = Minecraft.getInstance().player;
         ItemStack tool = player != null && view.isFocused() && progress != null ? Knives.find(player) : ItemStack.EMPTY;
         Vector3f cursor = tool.isEmpty() ? null : view.cursorOn(plan.top()).orElse(null);
@@ -162,6 +183,12 @@ public final class SliceBehavior implements StationBehavior {
         } else {
             knife.hover(view, plan, nextMark(cursor), cursor, seconds);
         }
+    }
+
+    /** The dashed line breathes a little, to catch the eye. */
+    private static int guideTint(float age) {
+        float alpha = GUIDE_ALPHA + GUIDE_PULSE * Mth.sin(age * GUIDE_PACE);
+        return FastColor.ARGB32.colorFromFloat(alpha, 1, 1, 1);
     }
 
     private static boolean isOverDish(StationView view) {
@@ -230,7 +257,7 @@ public final class SliceBehavior implements StationBehavior {
         }
         rasp = 0;
         float pitch = 1.3F + view.level().random.nextFloat() * 0.3F;
-        view.playSound(shown.state().getSoundType().getHitSound(), SliceStation.NODE_DISH, 0.35F, pitch);
+        view.playSound(shown.state().getSoundType(view.level(), view.pos(), null).getHitSound(), SliceStation.NODE_DISH, 0.35F, pitch);
         view.spawnParticles(DiegesisParticles.DUST, knife.position(), CRUMB_SPEED, CRUMB_SPREAD, CRUMBS, CRUMB_COLOR);
     }
 

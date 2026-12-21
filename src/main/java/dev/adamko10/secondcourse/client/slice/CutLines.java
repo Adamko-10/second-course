@@ -12,10 +12,13 @@ final class CutLines {
     private static final float DASH = 0.7F;
     private static final float GAP = 0.5F;
     private static final float GUIDE_WIDTH = 0.3F;
+    /** The dark edge round every dash, so that it is seen on a white cake as well as on a dark pie. */
+    private static final float EDGE = 0.14F;
     private static final float GROOVE_WIDTH = 0.4F;
     /** How far the strips float over the surface, so that the two never flicker with it or with each other. */
-    private static final float GUIDE_LIFT = 0.04F;
-    private static final float GROOVE_LIFT = 0.07F;
+    private static final float EDGE_LIFT = 0.04F;
+    private static final float GUIDE_LIFT = 0.07F;
+    private static final float GROOVE_LIFT = 0.1F;
     private static final Vector3f UP = new Vector3f(0, 1, 0);
 
     private CutLines() {
@@ -23,6 +26,15 @@ final class CutLines {
 
     /** Dashes over every mark that is not cut yet; null when there is nothing to show. */
     static MeshShape guide(CutPlan plan, CutProgress progress) {
+        return dashes(plan, progress, 0, GUIDE_LIFT);
+    }
+
+    /** The dark edge under the dashes of {@link #guide}. */
+    static MeshShape guideEdge(CutPlan plan, CutProgress progress) {
+        return dashes(plan, progress, EDGE, EDGE_LIFT);
+    }
+
+    private static MeshShape dashes(CutPlan plan, CutProgress progress, float wider, float lift) {
         MeshShape.Builder builder = MeshShape.builder();
         boolean any = false;
         for (int i = 0; i < plan.marks().size(); i++) {
@@ -32,7 +44,7 @@ final class CutLines {
             }
             any = true;
             for (float along = 0; along < mark.length(); along += DASH + GAP) {
-                flat(builder, mark, along, Math.min(mark.length(), along + DASH), GUIDE_WIDTH, GUIDE_LIFT);
+                flat(builder, mark, along - wider, Math.min(mark.length(), along + DASH) + wider, GUIDE_WIDTH + 2 * wider, lift);
             }
         }
         return any ? builder.build() : null;

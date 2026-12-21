@@ -1,6 +1,6 @@
 {
   "$schema": "https://raw.githubusercontent.com/Pocky-l/diegesis/main/docs/schema/scene.schema.json",
-  "$comment": "The pie or cake is the block itself; SliceBehavior draws the rest. dish takes the mouse. guide and groove are the dashed line and the cut made so far, drawn in scene pixels from the block's own shape. knife_turn is moved with its origin on the blade's middle and turned along the cut; the knife's rotation turns the item icon so that its point looks along +x with the edge down. slice_N are cut slices on their way out.",
+  "$comment": "The pie or cake is the block itself; SliceBehavior draws the rest. dish takes the mouse. guide (with its dark guide_edge) and groove are the dashed line and the cut made so far, drawn in scene pixels from the block's own shape. knife_turn is moved with its origin on the blade's middle and turned along the cut; the knife's rotation turns the item icon so that its point looks along +x with the edge down. slice_N are cut slices on their way out.",
   "work_plane": 4,
   "camera": {
     "position": [8, 35, -20],
@@ -22,6 +22,7 @@
   },
   "nodes": [
     {"id": "dish", "strokes": true, "collider": {"from": [-1, 0, -1], "to": [17, 8, 17]}},
+    {"id": "guide_edge", "pickable": false, "hidden": true},
     {"id": "guide", "pickable": false, "hidden": true},
     {"id": "groove", "pickable": false, "hidden": true},
     {

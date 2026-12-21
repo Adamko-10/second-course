@@ -1,6 +1,6 @@
 package dev.adamko10.secondcourse.client.slice;
 
-import com.pockyl.diegesis.api.client.StationView;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
@@ -15,12 +15,17 @@ final class SceneFrame {
 
     private final Matrix4f matrix;
 
-    SceneFrame(StationView view) {
-        Vec3 corner = Vec3.atLowerCornerOf(view.pos());
-        Vec3 middle = view.toWorld(MIDDLE, 0, MIDDLE);
-        Vec3 alongX = view.toWorld(MIDDLE + BLOCK, 0, MIDDLE).subtract(middle);
-        Vec3 alongZ = view.toWorld(MIDDLE, 0, MIDDLE + BLOCK).subtract(middle);
-        Vec3 offset = corner.subtract(middle);
+    /** How the scene lies in the world: {@code StationView.toWorld}. */
+    @FunctionalInterface
+    interface ToWorld {
+        Vec3 at(float x, float y, float z);
+    }
+
+    SceneFrame(BlockPos pos, ToWorld toWorld) {
+        Vec3 middle = toWorld.at(MIDDLE, 0, MIDDLE);
+        Vec3 alongX = toWorld.at(MIDDLE + BLOCK, 0, MIDDLE).subtract(middle);
+        Vec3 alongZ = toWorld.at(MIDDLE, 0, MIDDLE + BLOCK).subtract(middle);
+        Vec3 offset = Vec3.atLowerCornerOf(pos).subtract(middle);
         matrix = new Matrix4f(
                 BLOCK * (float) alongX.x, 0, BLOCK * (float) alongZ.x, 0,
                 0, BLOCK, 0, 0,
