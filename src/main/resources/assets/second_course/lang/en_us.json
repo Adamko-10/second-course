@@ -6,6 +6,9 @@
 
 
   "second_course.slice.title": "Pie and cake",
+  "second_course.slice.hint": "Drag the knife along the line, or click to cut. Right-click to eat a slice.",
+  "second_course.slice.no_knife": "You need a knife.",
+  "second_course.slice.not_hungry": "You are not hungry.",
 
 
   "second_course.configuration.title": "Second Course",
