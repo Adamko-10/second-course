@@ -1,0 +1,20 @@
+{
+  "second_course.mat.title": "Baking mat",
+
+
+  "second_course.feast.title": "Feast",
+
+
+  "second_course.slice.title": "Pie and cake",
+
+
+  "second_course.configuration.title": "Second Course",
+  "second_course.configuration.section.second.course.common.toml": "Stations",
+  "second_course.configuration.section.second.course.common.toml.title": "Stations",
+  "second_course.configuration.mat": "Baking mat",
+  "second_course.configuration.mat.tooltip": "Roll on the baking mat by hand. Needs Ube's Delight.",
+  "second_course.configuration.feast": "Feasts",
+  "second_course.configuration.feast.tooltip": "Serve feasts by hand.",
+  "second_course.configuration.slice": "Pies and cakes",
+  "second_course.configuration.slice.tooltip": "Cut pies and cakes by hand."
+}

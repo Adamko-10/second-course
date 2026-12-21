@@ -1,0 +1,9 @@
+{
+  "$schema": "https://raw.githubusercontent.com/Pocky-l/diegesis/main/docs/schema/scene.schema.json",
+  "camera": {
+    "position": [8, 37, -21],
+    "target": [8, 2.5, 8],
+    "fov": 30
+  },
+  "nodes": []
+}

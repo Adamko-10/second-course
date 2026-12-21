@@ -1,0 +1,67 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="MIT"
+
+[[mods]]
+modId="second_course"
+version="${modVersion}"
+displayName="Hands-On Delight Addition: Second Course"
+authors="Adamko_10"
+description='''
+Hands-On Delight lets you cook by hand. Second Course lets you serve by hand: portion out feasts, cut pies and cakes,
+and roll dough on the baking mat of Ube's Delight.
+'''
+
+[[dependencies.second_course]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1]"
+ordering="NONE"
+side="BOTH"
+
+# The 1.21.1 build of Diegesis itself asks for this version.
+[[dependencies.second_course]]
+modId="neoforge"
+type="required"
+versionRange="[21.1.253,)"
+ordering="NONE"
+side="BOTH"
+
+# No upper bounds below: the first Second Course asked for exact versions and stopped loading with every update of these mods.
+[[dependencies.second_course]]
+modId="farmersdelight"
+type="required"
+versionRange="[1.3,)"
+ordering="AFTER"
+side="BOTH"
+
+# beta.24 is what Hands-On Delight 1.9 was built against; the API we use is in it. (Hands-On Delight asks for newer itself.)
+[[dependencies.second_course]]
+modId="diegesis"
+type="required"
+versionRange="[1.0.0-beta.24,)"
+ordering="AFTER"
+side="BOTH"
+
+# We use none of its code, only its place in the game, so any 1.8 or newer will do.
+[[dependencies.second_course]]
+modId="handson_delight"
+type="required"
+versionRange="[1.8,)"
+ordering="AFTER"
+side="BOTH"
+
+[[dependencies.second_course]]
+modId="ubesdelight"
+type="optional"
+versionRange="[0.4.15,)"
+ordering="AFTER"
+side="BOTH"
+
+[[dependencies.second_course]]
+modId="handson_bridges"
+type="incompatible"
+reason="This is the old version of Second Course. Remove its file from the mods folder and keep only the new one."
+versionRange="[0,)"
+ordering="NONE"
+side="BOTH"

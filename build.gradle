@@ -1,0 +1,95 @@
+plugins {
+    id 'java'
+    id 'net.neoforged.moddev' version '2.0.150'
+}
+
+group = 'dev.adamko10'
+version = "${mod_version}+${minecraft_version}"
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+repositories {
+    maven {
+        url = 'https://cursemaven.com'
+        content { includeGroup 'curse.maven' }
+    }
+}
+
+sourceSets {
+    // The automatic server tests: compiled against the mod, never part of the released jar.
+    gametest {
+        compileClasspath += main.output
+    }
+}
+configurations {
+    gametestImplementation.extendsFrom implementation
+}
+
+neoForge {
+    version = project.neoforge_version
+    addModdingDependenciesTo sourceSets.gametest
+
+    mods {
+        second_course { sourceSet sourceSets.main }
+        // The same mod with the tests added; only the test server loads it.
+        second_course_tests {
+            sourceSet sourceSets.main
+            sourceSet sourceSets.gametest
+        }
+    }
+    runs {
+        client {
+            client()
+            loadedMods = [mods.second_course]
+        }
+        server {
+            server()
+            programArgument '--nogui'
+            loadedMods = [mods.second_course]
+        }
+        gameTestServer {
+            type = 'gameTestServer'
+            systemProperty 'neoforge.enabledGameTestNamespaces', 'second_course'
+            gameDirectory = file('run/gametest')
+            loadedMods = [mods.second_course_tests]
+        }
+    }
+}
+
+dependencies {
+    implementation "curse.maven:diegesis-1790227:${diegesis_file}"
+    implementation "curse.maven:hands-on-delight-1790221:${handson_delight_file}"
+    implementation "curse.maven:farmers-delight-398521:${farmers_delight_file}"
+    // Optional for players: -PwithoutUbes runs the game without it, to see that nothing of ours needs it.
+    def ubesDelight = "curse.maven:ubes-delight-903894:${ubes_delight_file}"
+    compileOnly ubesDelight
+    gametestCompileOnly ubesDelight
+    if (!providers.gradleProperty('withoutUbes').isPresent()) runtimeOnly ubesDelight
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+tasks.named('processResources') {
+    def modVersion = project.mod_version
+    inputs.property('modVersion', modVersion)
+    filesMatching('META-INF/neoforge.mods.toml') {
+        expand(modVersion: modVersion)
+    }
+}
+
+tasks.named('jar') {
+    archiveFileName = "Second-Course-${mod_version}-NeoForge-${minecraft_version}.jar"
+    from('LICENSE') { rename { "${it}_second_course" } }
+}
+
+// A server that dies while loading still ends with code 0, so Gradle alone would call that a passed test run.
+tasks.named('runGameTestServer') {
+    def serverLog = file('run/gametest/logs/latest.log')
+    doFirst { serverLog.delete() }
+    doLast {
+        def passed = serverLog.exists() ? serverLog.text.find(/All \d+ required tests passed/) : null
+        if (passed == null) throw new GradleException("The server tests did not pass or never ran: see ${serverLog}")
+        println passed
+    }
+}
