@@ -2,14 +2,53 @@
 
 Hands-On Delight lets you cook by hand. Second Course is what comes after: you serve by hand.
 
-- **Baking mat** (with Ube's Delight): roll the dough on the mat yourself.
-- **Feasts**: serve the portions of every Farmer's Delight feast from the table.
-- **Pies and cakes**: cut the slices with your knife.
+## What you can do
 
-Needs Farmer's Delight, Hands-On Delight and Diegesis. NeoForge 1.21.1. MIT licence.
+**Serve a feast.** Right click a feast (roast chicken, stuffed pumpkin, honey glazed ham, shepherd's pie, gleaming salad, rice roll
+medley, and the feasts of addons that are built the same way) with an empty hand or with a bowl.
+- Click the dish to fill a bowl. The bowl comes from your hand or your inventory. Rice rolls need no bowl.
+- Shift + click fills as many bowls as you have.
+- A row of small pictures shows how many portions are left.
+- When the dish is empty, one more click clears it away.
+
+**Cut a pie or a cake.** Right click it with a knife in your hand, or with an empty hand and a knife in your inventory.
+- Hold the left button and draw the knife along the dashed line. Or just click, and the knife cuts by itself.
+- The last slice needs no cut: click to take it.
+- Right click eats a slice, if you are hungry.
+- Works with all pies built on Farmer's Delight's pies, and with the vanilla cake (without candles).
+
+**Roll dough on the baking mat** (only with Ube's Delight). Right click the mat with an empty hand, a rolling pin or an ingredient.
+- Drag ingredients from the bottom of the screen onto the mat, or Shift + click them.
+- Hold the left button and drag up or down to roll. A short click is one roll.
+- Right click takes the last ingredient back.
+- The small pins at the side show how many rolls are left. The recipe book is on the left.
+
+Sneak, or hold something else, and every block works as it always did.
+
+## What you need
+
+NeoForge 1.21.1, [Farmer's Delight](https://www.curseforge.com/minecraft/mc-mods/farmers-delight) 1.3.4 or newer,
+Hands-On Delight 1.10.1 or newer and Diegesis 1.0.0-beta.28 or newer. Ube's Delight 0.4.15 or newer is optional.
+In multiplayer the server and all players need the mod.
+
+If you had the old Second Course (0.1.0), remove its file first.
+
+## Settings
+
+Each station can be switched off: `mat`, `feast` and `slice` in `second_course-server.toml`, or in the game with Mods > Second Course >
+Config while you are in a world. The server's settings count for everybody.
+
+## For pack makers
+
+Cakes of other mods do not open by themselves. If a knife cuts such a cake into slices, add the block to the block tag
+`second_course:sliceable`.
 
 ## For developers
 
 - `src/main`: the mod. One package per station: `mat`, `feast`, `slice` (both sides) and `client.mat`, `client.feast`,
   `client.slice`. Only the mat packages may name classes of Ube's Delight, and they are only loaded when it is installed.
-- `src/gametest`: automatic server tests (`gradlew runGameTestServer`, and with `-PwithoutUbes` without Ube's Delight), not in the released jar.
+- `src/gametest`: automatic server tests (`gradlew runGameTestServer`, and with `-PwithoutUbes` without Ube's Delight).
+- `src/shots`: a scripted client that plays every station and saves pictures in `run/shots/screenshots` (`gradlew runShots`).
+- Neither of the last two is in the released jar.
+
+MIT licence. The foods, tools and mats belong to their own mods; Second Course only shows them.
