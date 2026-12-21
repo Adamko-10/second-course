@@ -210,11 +210,15 @@ public final class SliceBehavior implements StationBehavior {
     /** The knife is in the pastry and follows the mouse along the mark; only where the knife itself has been, there is a cut. */
     private void cutByHand(StationView view, Vector3f cursor, float seconds) {
         CutPlan.Mark line = plan.marks().get(mark);
+        boolean wasIn = knife.isIn();
         float moved = knife.cut(view, plan, line, line.along(cursor), progress.share(mark), seconds);
         if (!knife.isIn()) {
             return;
         }
         rasp(view, moved);
+        if (!wasIn) {
+            progress.comeDown(mark, line.along(knife.position()));
+        }
         if (progress.reach(mark, line.along(knife.position()))) {
             // The drag goes on into the next mark, so both sides of a pie's first slice are one stroke round the corner.
             finishMark(view, progress.nearest(knife.position()));

@@ -9,6 +9,8 @@ import org.joml.Vector3f;
 final class CutProgress {
     /** This share of a mark is enough: nobody has to hit its very ends. */
     private static final float ENOUGH = 0.86F;
+    /** A knife that comes down this near to the cut goes on with it, pixels. */
+    private static final float NEXT_TO = 1;
 
     private final List<CutPlan.Mark> marks;
     private final float[] from;
@@ -21,6 +23,13 @@ final class CutProgress {
         to = new float[marks.size()];
         done = new boolean[marks.size()];
         Arrays.fill(from, Float.NaN);
+    }
+
+    /** The knife comes down at {@code along} of mark {@code index}. Away from the cut so far a new one starts: it never jumps the gap. */
+    void comeDown(int index, float along) {
+        if (!done[index] && !Float.isNaN(from[index]) && (along < from[index] - NEXT_TO || along > to[index] + NEXT_TO)) {
+            from[index] = Float.NaN;
+        }
     }
 
     /** The knife stands at {@code along} of mark {@code index}; true when that finished the mark. */

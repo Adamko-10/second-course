@@ -19,14 +19,20 @@ sourceSets {
     gametest {
         compileClasspath += main.output
     }
+    // A scripted client that plays every station and takes pictures; never part of the released jar either.
+    shots {
+        compileClasspath += main.output
+    }
 }
 configurations {
     gametestImplementation.extendsFrom implementation
+    shotsImplementation.extendsFrom implementation
 }
 
 neoForge {
     version = project.neoforge_version
     addModdingDependenciesTo sourceSets.gametest
+    addModdingDependenciesTo sourceSets.shots
 
     mods {
         second_course { sourceSet sourceSets.main }
@@ -34,6 +40,10 @@ neoForge {
         second_course_tests {
             sourceSet sourceSets.main
             sourceSet sourceSets.gametest
+        }
+        second_course_shots {
+            sourceSet sourceSets.main
+            sourceSet sourceSets.shots
         }
     }
     runs {
@@ -52,6 +62,13 @@ neoForge {
             gameDirectory = file('run/gametest')
             loadedMods = [mods.second_course_tests]
         }
+        shots {
+            client()
+            gameDirectory = file('run/shots')
+            jvmArgument '-Xmx2G'
+            programArguments.addAll '--width', '1280', '--height', '720'
+            loadedMods = [mods.second_course_shots]
+        }
     }
 }
 
@@ -63,6 +80,7 @@ dependencies {
     def ubesDelight = "curse.maven:ubes-delight-903894:${ubes_delight_file}"
     compileOnly ubesDelight
     gametestCompileOnly ubesDelight
+    shotsCompileOnly ubesDelight
     if (!providers.gradleProperty('withoutUbes').isPresent()) runtimeOnly ubesDelight
 }
 
@@ -79,7 +97,7 @@ tasks.named('processResources') {
 }
 
 tasks.named('jar') {
-    archiveFileName = "Second-Course-${mod_version}-NeoForge-${minecraft_version}.jar"
+    archiveFileName = "second-course-neoforge-${minecraft_version}-${mod_version}.jar"
     from('LICENSE') { rename { "${it}_second_course" } }
 }
 
@@ -91,5 +109,23 @@ tasks.named('runGameTestServer') {
         def passed = serverLog.exists() ? serverLog.text.find(/All \d+ required tests passed/) : null
         if (passed == null) throw new GradleException("The server tests did not pass or never ran: see ${serverLog}")
         println passed
+    }
+}
+
+// The picture client opens a real window, so it only starts when no game is being played and enough memory is free.
+tasks.named('runShots') {
+    doFirst {
+        def games = new ProcessBuilder('tasklist', '/FI', 'IMAGENAME eq javaw.exe').start().text
+        if (games.contains('javaw.exe')) throw new GradleException('A game is running: no pictures now')
+        def system = java.lang.management.ManagementFactory.getPlatformMXBean(com.sun.management.OperatingSystemMXBean)
+        def needed = 4.3 * 1024 * 1024 * 1024
+        for (int i = 0; i < 40 && system.freeMemorySize < needed; i++) sleep(10000)
+        println "Free memory: ${system.freeMemorySize >> 20} MB"
+        if (system.freeMemorySize < needed) throw new GradleException('Not enough free memory for the picture client')
+        file('run/shots').mkdirs()
+        file('run/shots/options.txt').text = [
+                'version:3955', 'renderDistance:4', 'simulationDistance:5', 'soundCategory_master:0.0', 'pauseOnLostFocus:false',
+                'onboardAccessibility:false', 'skipMultiplayerWarning:true', 'tutorialStep:none', 'narrator:0', 'maxFps:60',
+                'graphicsMode:1', 'fullscreen:false', 'renderClouds:"false"'].join('\n') + '\n'
     }
 }

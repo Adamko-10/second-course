@@ -17,13 +17,15 @@ final class Knife {
     private static final float HOVER = 2.5F;
     /** Nearer than this to a mark the knife stands right over it. */
     private static final float SNAP = 2.5F;
-    /** The edge goes this deep at once, and never lower than this over the table. */
+    /** The edge goes this deep at once, and at most so deep that the back of the blade and the handle are still seen. */
     private static final float FIRST_BITE = 0.8F;
+    private static final float DEEPEST = 1.6F;
+    /** Never lower than this over the table. */
     private static final float OVER_TABLE = 0.4F;
     /** The knife cuts from this depth on. */
     private static final float IN = 0.3F;
     /** From the icon's middle, which the scene moves, down to the edge and along to the middle of the blade. */
-    private static final float TO_EDGE = 1.1F;
+    private static final float TO_EDGE = 1.6F;
     private static final float TO_BLADE = 1.8F;
     private static final Vector3f ITEM_MIDDLE = new Vector3f(8, 8, 8);
 
@@ -89,7 +91,7 @@ final class Knife {
      */
     float cut(StationView view, CutPlan plan, CutPlan.Mark mark, float along, float share, float seconds) {
         float before = mark.along(position);
-        float bottom = plan.middle().y + OVER_TABLE;
+        float bottom = Math.max(plan.top() - DEEPEST, plan.middle().y + OVER_TABLE);
         Vector3f to = mark.at(along);
         to.y = Mth.lerp(share, plan.top() - FIRST_BITE, bottom);
         boolean wasIn = in;

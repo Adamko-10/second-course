@@ -28,7 +28,7 @@
       "id": "mark",
       "pos": [-3.2, 1.2, 5.6],
       "scale": 0.3,
-      "repeat": {"count": [6, 1, 1], "step": [0, 0, -1.15]},
+      "repeat": {"count": [1, 1, 6], "step": [0, 0, -1.15]},
       "visual": {"mesh": "second_course:rolling_pin", "texture": "ubesdelight:item/rolling_pin_wood_3d"},
       "pickable": false,
       "hidden": true

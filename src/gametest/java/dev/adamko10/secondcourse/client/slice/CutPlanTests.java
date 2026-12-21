@@ -68,6 +68,21 @@ public final class CutPlanTests {
         helper.succeed();
     }
 
+    /** A knife put down at the other end cuts from there; it does not cut what lies between. */
+    @GameTest(template = PLATFORM)
+    public static void theKnifeDoesNotJump(GameTestHelper helper) {
+        CutPlan plan = plan(helper, Blocks.CAKE.defaultBlockState(), 0, 0);
+        CutProgress progress = new CutProgress(plan.marks());
+        progress.comeDown(0, 0);
+        progress.reach(0, 0);
+        progress.reach(0, 3);
+        progress.comeDown(0, 14);
+        helper.assertFalse(progress.reach(0, 14), "Cut by touching both ends");
+        progress.comeDown(0, 13.5F);
+        helper.assertTrue(progress.reach(0, 1), "Not cut by the whole way");
+        helper.succeed();
+    }
+
     private static CutPlan plan(GameTestHelper helper, BlockState state, int gone, int side) {
         BlockPos pos = helper.absolutePos(TABLE);
         float turn = side * Mth.HALF_PI;
