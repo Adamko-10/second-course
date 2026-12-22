@@ -1,17 +1,23 @@
 package dev.adamko10.secondcourse.mat;
 
-import com.chefmooon.ubesdelight.common.tag.CommonTags;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 
 /** Which rolling pin a player works with. Client and server ask here, so both mean the same pin. */
 public final class RollingPins {
+    /** The tag the mat's recipes on Forge name as their tool. */
+    private static final TagKey<Item> PINS = ItemTags.create(new ResourceLocation("forge", "tools/rolling_pins"));
+
     private RollingPins() {
     }
 
     public static boolean isPin(ItemStack stack) {
-        return stack.is(CommonTags.C_TOOLS_ROLLING_PIN);
+        return stack.is(PINS);
     }
 
     /**

@@ -1,6 +1,6 @@
 package dev.adamko10.secondcourse.mat;
 
-import com.chefmooon.ubesdelight.common.block.entity.neoforge.BakingMatBlockEntityImpl;
+import com.chefmooon.ubesdelight.common.block.entity.forge.BakingMatBlockEntityImpl;
 import com.pockyl.diegesis.api.Diegesis;
 import com.pockyl.diegesis.api.state.SlotRules;
 import com.pockyl.diegesis.api.state.StationSchema;
@@ -49,7 +49,7 @@ public final class MatStation {
     public static final String WHY = "why";
 
     private static final Supplier<Block> BAKING_MAT =
-            () -> BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath("ubesdelight", "baking_mat_bamboo"));
+            () -> BuiltInRegistries.BLOCK.get(new ResourceLocation("ubesdelight", "baking_mat_bamboo"));
 
     public static final StationType TYPE = Diegesis.station(ID)
             .block(BAKING_MAT)

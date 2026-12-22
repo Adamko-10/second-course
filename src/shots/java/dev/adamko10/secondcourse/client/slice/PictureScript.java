@@ -1,6 +1,6 @@
 package dev.adamko10.secondcourse.client.slice;
 
-import com.chefmooon.ubesdelight.common.block.entity.neoforge.BakingMatBlockEntityImpl;
+import com.chefmooon.ubesdelight.common.block.entity.forge.BakingMatBlockEntityImpl;
 import com.mojang.logging.LogUtils;
 import com.pockyl.diegesis.impl.client.focus.FocusScreen;
 import com.pockyl.diegesis.impl.client.focus.Projector;
@@ -36,11 +36,11 @@ import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.ScreenEvent;
-import net.neoforged.neoforge.common.ModConfigSpec;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.client.event.ScreenEvent;
+import net.minecraftforge.common.ForgeConfigSpec;
 import org.joml.Vector2f;
 import org.joml.Vector3f;
 import org.slf4j.Logger;
@@ -49,7 +49,7 @@ import org.slf4j.Logger;
  * Plays every station once in a flat world and saves pictures, so that somebody can look at them. A development tool: it uses the
  * two switches Diegesis keeps for its own test driver, and it lives in this package to ask {@link CutPlan} where the cuts are.
  */
-@EventBusSubscriber(modid = SecondCourse.MOD_ID, value = Dist.CLIENT)
+@Mod.EventBusSubscriber(modid = SecondCourse.MOD_ID, value = Dist.CLIENT)
 public final class PictureScript {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final int TABLE_Y = -60;
@@ -142,7 +142,7 @@ public final class PictureScript {
     private void switchedOff() throws ReflectiveOperationException {
         var field = SecondCourseConfig.class.getDeclaredField("FEAST");
         field.setAccessible(true);
-        var feast = (ModConfigSpec.BooleanValue) field.get(null);
+        var feast = (ForgeConfigSpec.BooleanValue) field.get(null);
         feast.set(false);
         BlockPos pos = place(0, "farmersdelight:roast_chicken_block", new ItemStack(Items.BOWL, 6));
         open(pos);
@@ -329,7 +329,7 @@ public final class PictureScript {
                     WorldDataConfiguration.DEFAULT);
             minecraft.createWorldOpenFlows().createFreshLevel("pictures_" + System.currentTimeMillis(), settings, new WorldOptions(1, false, false),
                     registries -> registries.registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow(WorldPresets.FLAT).value()
-                            .createWorldDimensions(), new TitleScreen());
+                            .createWorldDimensions());
         });
         while (minecraft.player == null || minecraft.screen != null) {
             pause(200);
@@ -348,7 +348,7 @@ public final class PictureScript {
     /** Puts a block on the table, stands the player before it and fills the hand. */
     private BlockPos place(int x, String block, ItemStack held) {
         BlockPos pos = new BlockPos(x, TABLE_Y + 1, 0);
-        Block found = BuiltInRegistries.BLOCK.get(ResourceLocation.parse(block));
+        Block found = BuiltInRegistries.BLOCK.get(new ResourceLocation(block));
         onServer(player -> {
             player.serverLevel().setBlockAndUpdate(pos, found.defaultBlockState());
             player.teleportTo(player.serverLevel(), x + 0.5, TABLE_Y, -1.2, 0, 25);
@@ -371,7 +371,7 @@ public final class PictureScript {
     }
 
     private static ItemStack stack(String id, int count) {
-        Item item = BuiltInRegistries.ITEM.get(ResourceLocation.parse(id));
+        Item item = BuiltInRegistries.ITEM.get(new ResourceLocation(id));
         if (item == Items.AIR) {
             LOGGER.error("PICTURES no item {}", id);
         }
@@ -384,13 +384,13 @@ public final class PictureScript {
             var level = player.serverLevel();
             var mat = (BakingMatBlockEntityImpl) level.getBlockEntity(pos);
             var recipe = MatRecipes.all(level).stream()
-                    .filter(one -> BuiltInRegistries.ITEM.getKey(one.value().getResultItem(level.registryAccess()).getItem()).getPath()
-                            .contains(ResourceLocation.parse(result).getPath())).findFirst();
+                    .filter(one -> BuiltInRegistries.ITEM.getKey(one.getResultItem(level.registryAccess()).getItem()).getPath()
+                            .contains(new ResourceLocation(result).getPath())).findFirst();
             if (recipe.isEmpty()) {
-                LOGGER.error("PICTURES no mat recipe for {}: {}", result, MatRecipes.all(level).stream().map(one -> one.id().toString()).toList());
+                LOGGER.error("PICTURES no mat recipe for {}: {}", result, MatRecipes.all(level).stream().map(one -> one.getId().toString()).toList());
                 return;
             }
-            recipe.get().value().getIngredients().stream().filter(one -> !one.isEmpty())
+            recipe.get().getIngredients().stream().filter(one -> !one.isEmpty())
                     .forEach(one -> mat.addItem(one.getItems()[0].copyWithCount(1)));
         });
         pause(500);
@@ -432,7 +432,7 @@ public final class PictureScript {
 
     private void onServer(Consumer<ServerPlayer> work) {
         MinecraftServer server = minecraft.getSingleplayerServer();
-        server.submit(() -> work.accept(server.getPlayerList().getPlayers().getFirst())).join();
+        server.submit(() -> work.accept(server.getPlayerList().getPlayers().get(0))).join();
     }
 
     private static void pause(long millis) {

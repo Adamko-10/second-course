@@ -195,7 +195,7 @@ public final class SliceBehavior implements StationBehavior {
     /** The dashed line breathes a little, to catch the eye. */
     private static int guideTint(float age) {
         float alpha = GUIDE_ALPHA + GUIDE_PULSE * Mth.sin(age * GUIDE_PACE);
-        return FastColor.ARGB32.colorFromFloat(alpha, 1, 1, 1);
+        return FastColor.ARGB32.color(Math.round(alpha * 255), 255, 255, 255);
     }
 
     private static boolean isOverDish(StationView view) {

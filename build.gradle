@@ -1,11 +1,11 @@
 plugins {
     id 'java'
-    id 'net.neoforged.moddev' version '2.0.150'
+    id 'net.neoforged.moddev.legacyforge' version '2.0.150'
 }
 
 group = 'dev.adamko10'
 version = "${mod_version}+${minecraft_version}"
-java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 
 repositories {
     maven {
@@ -26,11 +26,17 @@ sourceSets {
 }
 configurations {
     gametestImplementation.extendsFrom implementation
+    gametestCompileOnly.extendsFrom compileOnly
     shotsImplementation.extendsFrom implementation
+    shotsCompileOnly.extendsFrom compileOnly
 }
 
-neoForge {
-    version = project.neoforge_version
+legacyForge {
+    version = "${minecraft_version}-${forge_version}"
+    parchment {
+        minecraftVersion = project.parchment_minecraft_version
+        mappingsVersion = project.parchment_mappings_version
+    }
     addModdingDependenciesTo sourceSets.gametest
     addModdingDependenciesTo sourceSets.shots
 
@@ -58,7 +64,7 @@ neoForge {
         }
         gameTestServer {
             type = 'gameTestServer'
-            systemProperty 'neoforge.enabledGameTestNamespaces', 'second_course'
+            systemProperty 'forge.enabledGameTestNamespaces', 'second_course'
             gameDirectory = file('run/gametest')
             loadedMods = [mods.second_course_tests]
         }
@@ -73,15 +79,14 @@ neoForge {
 }
 
 dependencies {
-    implementation "curse.maven:diegesis-1790227:${diegesis_file}"
-    implementation "curse.maven:hands-on-delight-1790221:${handson_delight_file}"
-    implementation "curse.maven:farmers-delight-398521:${farmers_delight_file}"
+    // Published mods use Forge's SRG names; the mod* configurations translate them to the names we compile with.
+    modImplementation "curse.maven:diegesis-1790227:${diegesis_file}"
+    modImplementation "curse.maven:hands-on-delight-1790221:${handson_delight_file}"
+    modImplementation "curse.maven:farmers-delight-398521:${farmers_delight_file}"
     // Optional for players: -PwithoutUbes runs the game without it, to see that nothing of ours needs it.
     def ubesDelight = "curse.maven:ubes-delight-903894:${ubes_delight_file}"
-    compileOnly ubesDelight
-    gametestCompileOnly ubesDelight
-    shotsCompileOnly ubesDelight
-    if (!providers.gradleProperty('withoutUbes').isPresent()) runtimeOnly ubesDelight
+    modCompileOnly ubesDelight
+    if (!providers.gradleProperty('withoutUbes').isPresent()) modRuntimeOnly ubesDelight
 }
 
 tasks.withType(JavaCompile).configureEach {
@@ -91,14 +96,18 @@ tasks.withType(JavaCompile).configureEach {
 tasks.named('processResources') {
     def modVersion = project.mod_version
     inputs.property('modVersion', modVersion)
-    filesMatching('META-INF/neoforge.mods.toml') {
+    filesMatching('META-INF/mods.toml') {
         expand(modVersion: modVersion)
     }
 }
 
 tasks.named('jar') {
-    archiveFileName = "second-course-neoforge-${minecraft_version}-${mod_version}.jar"
     from('LICENSE') { rename { "${it}_second_course" } }
+}
+
+// The jar with Forge's own names is the one that runs outside the development environment.
+tasks.named('reobfJar') {
+    archiveFileName = "second-course-forge-${minecraft_version}-${mod_version}.jar"
 }
 
 // A server that dies while loading still ends with code 0, so Gradle alone would call that a passed test run.
@@ -124,7 +133,7 @@ tasks.named('runShots') {
         if (system.freeMemorySize < needed) throw new GradleException('Not enough free memory for the picture client')
         file('run/shots').mkdirs()
         file('run/shots/options.txt').text = [
-                'version:3955', 'renderDistance:4', 'simulationDistance:5', 'soundCategory_master:0.0', 'pauseOnLostFocus:false',
+                'version:3465', 'renderDistance:4', 'simulationDistance:5', 'soundCategory_master:0.0', 'pauseOnLostFocus:false',
                 'onboardAccessibility:false', 'skipMultiplayerWarning:true', 'tutorialStep:none', 'narrator:0', 'maxFps:60',
                 'graphicsMode:1', 'fullscreen:false', 'renderClouds:"false"'].join('\n') + '\n'
     }

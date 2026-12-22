@@ -4,8 +4,8 @@ import dev.adamko10.secondcourse.SecondCourse;
 import dev.adamko10.secondcourse.client.mat.RollGesture;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import net.minecraftforge.gametest.GameTestHolder;
+import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
 /** Which ways of the hand count as rolls. The gesture is plain arithmetic, so the server can test it. */
 @GameTestHolder(SecondCourse.MOD_ID)

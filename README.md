@@ -27,16 +27,15 @@ Sneak, or hold something else, and every block works as it always did.
 
 ## What you need
 
-NeoForge 1.21.1, [Farmer's Delight](https://www.curseforge.com/minecraft/mc-mods/farmers-delight) 1.3.4 or newer,
-Hands-On Delight 1.10.1 or newer and Diegesis 1.0.0-beta.28 or newer. Ube's Delight 0.4.15 or newer is optional.
+Minecraft 1.20.1 with Forge 47, [Farmer's Delight](https://www.curseforge.com/minecraft/mc-mods/farmers-delight) 1.3.4 or newer,
+Hands-On Delight 1.9.1 or newer and Diegesis 1.0.0-beta.28 or newer. Ube's Delight 0.4.16 or newer is optional.
 In multiplayer the server and all players need the mod.
-
-If you had the old Second Course (0.1.0), remove its file first.
 
 ## Settings
 
-Each station can be switched off: `mat`, `feast` and `slice` in `second_course-server.toml`, or in the game with Mods > Second Course >
-Config while you are in a world. The server's settings count for everybody.
+Each station can be switched off: `mat`, `feast` and `slice` in `second_course-server.toml`, in the folder `serverconfig` of the world,
+or in the game with Mods > Second Course > Config while you are in a world of your own. The server's settings count for everybody;
+players get them when they join.
 
 ## For pack makers
 

@@ -6,6 +6,7 @@ import java.util.Optional;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.TagKey;
+import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -52,6 +53,6 @@ public record Pastry(BlockState state, IntegerProperty bites, int total) {
 
     /** The same pastry with {@code gone} slices missing. */
     public Pastry with(int gone) {
-        return new Pastry(state.setValue(bites, Math.clamp(gone, 0, total - 1)), bites, total);
+        return new Pastry(state.setValue(bites, Mth.clamp(gone, 0, total - 1)), bites, total);
     }
 }

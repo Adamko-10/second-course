@@ -14,8 +14,8 @@ import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import net.minecraftforge.gametest.GameTestHolder;
+import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
 /**
  * The scene files read as the client reads them. One mistake in a file and its station shows nothing, with only a line in the log, so
@@ -47,7 +47,7 @@ public final class SceneTests {
                 DataResult<SceneDefinition> scene = NodeTemplates.expand(json, id -> null)
                         .flatMap(expanded -> SceneDefinition.CODEC.parse(JsonOps.INSTANCE, expanded));
                 helper.assertTrue(scene.error().isEmpty(), "The scene " + name + " is broken: " + scene.error());
-                return scene.getOrThrow();
+                return scene.result().orElseThrow();
             }
         }
     }

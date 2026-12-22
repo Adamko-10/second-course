@@ -1,6 +1,6 @@
 package dev.adamko10.secondcourse.gametest;
 
-import com.chefmooon.ubesdelight.common.block.entity.neoforge.BakingMatBlockEntityImpl;
+import com.chefmooon.ubesdelight.common.block.entity.forge.BakingMatBlockEntityImpl;
 import dev.adamko10.secondcourse.mat.MatRecipes;
 import dev.adamko10.secondcourse.mat.MatStation;
 import java.util.ArrayList;
@@ -15,7 +15,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
-import net.neoforged.neoforge.common.util.FakePlayer;
+import net.minecraftforge.common.util.FakePlayer;
 
 /** A mat with players at it. Apart from {@link MatTests}, because it names classes of Ube's Delight, which may be missing. */
 final class MatTable {
@@ -26,12 +26,12 @@ final class MatTable {
 
     MatTable(GameTestHelper helper) {
         this.helper = helper;
-        helper.setBlock(TABLE, BuiltInRegistries.BLOCK.get(ResourceLocation.parse("ubesdelight:baking_mat_bamboo")));
+        helper.setBlock(TABLE, BuiltInRegistries.BLOCK.get(new ResourceLocation("ubesdelight:baking_mat_bamboo")));
         pos = helper.absolutePos(TABLE);
     }
 
     static Item item(String id) {
-        return BuiltInRegistries.ITEM.getOptional(ResourceLocation.parse(id)).orElseThrow(() -> new IllegalArgumentException("No item " + id));
+        return BuiltInRegistries.ITEM.getOptional(new ResourceLocation(id)).orElseThrow(() -> new IllegalArgumentException("No item " + id));
     }
 
     static ItemStack pin() {
@@ -123,18 +123,18 @@ final class MatTable {
         List<String> wrong = new ArrayList<>();
         for (var recipe : MatRecipes.all(helper.getLevel())) {
             mat().clearInventory();
-            for (var ingredient : recipe.value().getIngredients()) {
+            for (var ingredient : recipe.getIngredients()) {
                 ItemStack piece = ingredient.getItems()[0].copy();
                 if (!MatRecipes.isIngredient(helper.getLevel(), piece)) {
-                    wrong.add(recipe.id() + " needs " + piece);
+                    wrong.add(recipe.getId() + " needs " + piece);
                 }
                 mat().addItem(piece);
             }
             var work = MatRecipes.work(helper.getLevel(), mat(), null);
-            boolean right = work.isPresent() && ItemStack.isSameItem(work.get().result(), recipe.value().getResultList().getFirst())
-                    && work.get().left() == recipe.value().getProcessStages().size() + 1;
+            boolean right = work.isPresent() && ItemStack.isSameItem(work.get().result(), recipe.getResultList().get(0))
+                    && work.get().left() == recipe.getProcessStages().size() + 1;
             if (!right) {
-                wrong.add(recipe.id().toString());
+                wrong.add(recipe.getId().toString());
             }
         }
         mat().clearInventory();

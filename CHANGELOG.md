@@ -12,9 +12,14 @@ Second Course is made new from the start.
 
 ### Changed
 - Baking mat: written new. You see what you will get and how many rolls are left.
-- Needs Diegesis 1.0.0-beta.28, Hands-On Delight 1.10.1 and Farmer's Delight 1.3.4, or newer. Later versions of these mods are no longer
+- Needs Diegesis 1.0.0-beta.28, Hands-On Delight 1.9.1 and Farmer's Delight 1.3.4, or newer. Later versions of these mods are no longer
   locked out.
-- The mod has a new id (`second_course`). Remove the old file (0.1.0) before you put this one in.
+- The mod has a new id (`second_course`).
+
+### On Minecraft 1.20.1 (Forge)
+- The settings are kept in each world: `serverconfig/second_course-server.toml` in the world's folder.
+  After a change on a running server, players must join again.
+- The settings screen is our own, because Forge has none.
 
 ### Known limits
 - Cakes of other mods, candle cakes and Ube's Delight's own feasts keep their normal use.

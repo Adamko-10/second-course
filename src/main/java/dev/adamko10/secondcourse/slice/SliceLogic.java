@@ -17,8 +17,9 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.CommonHooks;
-import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.minecraftforge.common.ForgeHooks;
+import net.minecraftforge.event.entity.player.PlayerInteractEvent;
+import net.minecraftforge.eventbus.api.Event;
 
 /**
  * The server's part: a cut is the use of a knife on the block, exactly as a normal click would do it. The block changes itself and
@@ -46,11 +47,11 @@ public final class SliceLogic implements StationLogic {
 
     private static boolean cut(StationContext station, Player player) {
         return changesBlock(station, player, () -> Knives.withKnifeInHand(player,
-                () -> useKnife(station.level(), station.pos(), player)));
+                () -> useHand(station.level(), station.pos(), player)));
     }
 
     private static boolean eat(StationContext station, Player player) {
-        return changesBlock(station, player, () -> Knives.withEmptyHand(player, () -> useEmptyHand(station.level(), station.pos(), player)));
+        return changesBlock(station, player, () -> Knives.withEmptyHand(player, () -> useHand(station.level(), station.pos(), player)));
     }
 
     /** Runs {@code use}, hands the player what the block threw out, and tells whether the block changed. */
@@ -65,17 +66,11 @@ public final class SliceLogic implements StationLogic {
         return station.level().getBlockState(station.pos()) != before;
     }
 
-    private static void useKnife(Level level, BlockPos pos, Player player) {
+    /** Uses the block with what is in the main hand now: a knife cuts, an empty hand takes a bite. */
+    private static void useHand(Level level, BlockPos pos, Player player) {
         BlockHitResult hit = topOf(level, pos);
         if (clickGoesOn(pos, player, hit)) {
-            level.getBlockState(pos).useItemOn(player.getMainHandItem(), level, player, InteractionHand.MAIN_HAND, hit);
-        }
-    }
-
-    private static void useEmptyHand(Level level, BlockPos pos, Player player) {
-        BlockHitResult hit = topOf(level, pos);
-        if (clickGoesOn(pos, player, hit)) {
-            level.getBlockState(pos).useWithoutItem(level, player, hit);
+            level.getBlockState(pos).use(level, player, InteractionHand.MAIN_HAND, hit);
         }
     }
 
@@ -84,8 +79,8 @@ public final class SliceLogic implements StationLogic {
      * cuts the vanilla cake here. False when nothing is left for the block itself to do.
      */
     private static boolean clickGoesOn(BlockPos pos, Player player, BlockHitResult hit) {
-        PlayerInteractEvent.RightClickBlock event = CommonHooks.onRightClickBlock(player, InteractionHand.MAIN_HAND, pos, hit);
-        return !event.isCanceled() && !event.getUseBlock().isFalse();
+        PlayerInteractEvent.RightClickBlock event = ForgeHooks.onRightClickBlock(player, InteractionHand.MAIN_HAND, pos, hit);
+        return !event.isCanceled() && event.getUseBlock() != Event.Result.DENY;
     }
 
     /** A click on the middle of the block's top face. */

@@ -9,9 +9,9 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
-import net.neoforged.neoforge.common.util.FakePlayer;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import net.minecraftforge.common.util.FakePlayer;
+import net.minecraftforge.gametest.GameTestHolder;
+import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
 /** The mod loads next to the real mods, and a test player can work at a station. */
 @GameTestHolder(SecondCourse.MOD_ID)
@@ -37,7 +37,7 @@ public final class FoundationTests {
     /** With Hands-On Delight's own cutting board, so a failure here is one of the test's setting, not of our stations. */
     @GameTest(template = PLATFORM)
     public static void testPlayerOpensStation(GameTestHelper helper) {
-        helper.setBlock(TABLE, BuiltInRegistries.BLOCK.get(ResourceLocation.parse("farmersdelight:cutting_board")));
+        helper.setBlock(TABLE, BuiltInRegistries.BLOCK.get(new ResourceLocation("farmersdelight:cutting_board")));
         FakePlayer player = TestPlayers.at(helper, TABLE);
         helper.assertTrue(TestStations.open(player, helper.absolutePos(TABLE)), "The cutting board did not open");
         helper.assertTrue(Diegesis.activeStation(helper.getLevel(), helper.absolutePos(TABLE)).isPresent(), "Nothing is open");

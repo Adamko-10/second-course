@@ -4,8 +4,8 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.util.TriState;
-import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.minecraftforge.event.entity.player.PlayerInteractEvent;
+import net.minecraftforge.eventbus.api.Event;
 
 /**
  * Lets the station open at the vanilla cake. Farmer's Delight cuts that cake from the block-use event, before Diegesis gets to
@@ -17,7 +17,7 @@ final class CakeClicks {
     private static final ThreadLocal<Hidden> HIDDEN = new ThreadLocal<>();
 
     /** What the event allowed before: cancelling it also forbids the block and the item, and giving it back must undo that too. */
-    private record Hidden(PlayerInteractEvent.RightClickBlock event, TriState useBlock, TriState useItem) {
+    private record Hidden(PlayerInteractEvent.RightClickBlock event, Event.Result useBlock, Event.Result useItem) {
     }
 
     private CakeClicks() {

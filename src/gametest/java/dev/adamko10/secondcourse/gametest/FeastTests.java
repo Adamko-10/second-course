@@ -23,9 +23,9 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
-import net.neoforged.neoforge.common.util.FakePlayer;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import net.minecraftforge.common.util.FakePlayer;
+import net.minecraftforge.gametest.GameTestHolder;
+import net.minecraftforge.gametest.PrefixGameTestTemplate;
 import vectorwing.farmersdelight.common.block.FeastBlock;
 import vectorwing.farmersdelight.common.block.RiceRollMedleyBlock;
 
@@ -52,7 +52,7 @@ public final class FeastTests {
     }
 
     private static ResourceLocation delight(String name) {
-        return ResourceLocation.fromNamespaceAndPath("farmersdelight", name);
+        return new ResourceLocation("farmersdelight", name);
     }
 
     private static BlockState withServings(Block feast, int servings) {
