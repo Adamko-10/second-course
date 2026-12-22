@@ -6,9 +6,8 @@ import com.pockyl.diegesis.api.station.StationLogic;
 import dev.adamko10.secondcourse.feast.FeastServing.Outcome;
 import java.util.List;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.TickTask;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -28,14 +27,14 @@ public final class FeastLogic implements StationLogic {
             return;
         }
         switch (action) {
-            case FeastStation.ACTION_SERVE -> serve(station, player, source(data), data.getBoolean(FeastStation.ALL));
+            case FeastStation.ACTION_SERVE -> serve(station, player, source(data), data.getBooleanOr(FeastStation.ALL, false));
             case FeastStation.ACTION_CLEAR -> FeastServing.clear(station.level(), station.pos(), player);
             default -> { }
         }
     }
 
     private static int source(CompoundTag data) {
-        return data.contains(FeastStation.FROM, Tag.TAG_INT) ? data.getInt(FeastStation.FROM) : FeastServing.ANYWHERE;
+        return data.getIntOr(FeastStation.FROM, FeastServing.ANYWHERE);
     }
 
     private static void serve(StationContext station, Player player, int source, boolean all) {
@@ -66,7 +65,7 @@ public final class FeastLogic implements StationLogic {
         }
     }
 
-    private static void tell(StationContext station, Player player, ResourceLocation effect) {
+    private static void tell(StationContext station, Player player, Identifier effect) {
         CompoundTag data = new CompoundTag();
         data.putInt(FeastStation.PLAYER, player.getId());
         station.effect(effect, null, data);
@@ -82,13 +81,13 @@ public final class FeastLogic implements StationLogic {
         station.effect(FeastStation.EFFECT_OWN_WAY, null);
         List<? extends Player> users = List.copyOf(station.users());
         // Not from inside the station's own tick, which still goes through its players.
-        level.getServer().tell(new TickTask(level.getServer().getTickCount(), () -> users.forEach(FeastLogic::giveBack)));
+        level.getServer().schedule(new TickTask(level.getServer().getTickCount(), () -> users.forEach(FeastLogic::giveBack)));
     }
 
     private static void giveBack(Player player) {
         if (player instanceof ServerPlayer serverPlayer) {
             Diegesis.close(serverPlayer);
-            serverPlayer.displayClientMessage(Component.translatable("second_course.feast.own_way"), true);
+            serverPlayer.sendOverlayMessage(Component.translatable("second_course.feast.own_way"));
         }
     }
 }

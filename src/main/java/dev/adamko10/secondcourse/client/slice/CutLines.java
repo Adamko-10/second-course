@@ -1,13 +1,13 @@
 package dev.adamko10.secondcourse.client.slice;
 
 import com.pockyl.diegesis.api.client.MeshShape;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.joml.Vector3f;
 
 /** The dashed line where the knife should go, and the dark groove where it has been, as flat strips on the pastry. */
 final class CutLines {
-    static final ResourceLocation GUIDE_TEXTURE = ResourceLocation.withDefaultNamespace("block/white_concrete");
-    static final ResourceLocation GROOVE_TEXTURE = ResourceLocation.withDefaultNamespace("block/brown_concrete");
+    static final Identifier GUIDE_TEXTURE = Identifier.withDefaultNamespace("block/white_concrete");
+    static final Identifier GROOVE_TEXTURE = Identifier.withDefaultNamespace("block/brown_concrete");
 
     private static final float DASH = 0.7F;
     private static final float GAP = 0.5F;

@@ -1,24 +1,29 @@
 package dev.adamko10.secondcourse.client.slice;
 
-import com.chefmooon.ubesdelight.common.block.entity.neoforge.BakingMatBlockEntityImpl;
+import chefmooon.ubesdelight.common.block.entity.BakingMatBlockEntity;
 import com.mojang.logging.LogUtils;
 import com.pockyl.diegesis.impl.client.focus.FocusScreen;
 import com.pockyl.diegesis.impl.client.focus.Projector;
-import dev.adamko10.secondcourse.SecondCourse;
 import dev.adamko10.secondcourse.SecondCourseConfig;
 import dev.adamko10.secondcourse.mat.MatRecipes;
 import dev.adamko10.secondcourse.slice.Pastry;
 import java.io.File;
 import java.util.List;
+import java.util.Set;
 import java.util.function.Consumer;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.MouseButtonInfo;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
@@ -26,7 +31,6 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.WorldDataConfiguration;
@@ -36,11 +40,6 @@ import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.ScreenEvent;
-import net.neoforged.neoforge.common.ModConfigSpec;
 import org.joml.Vector2f;
 import org.joml.Vector3f;
 import org.slf4j.Logger;
@@ -49,8 +48,7 @@ import org.slf4j.Logger;
  * Plays every station once in a flat world and saves pictures, so that somebody can look at them. A development tool: it uses the
  * two switches Diegesis keeps for its own test driver, and it lives in this package to ask {@link CutPlan} where the cuts are.
  */
-@EventBusSubscriber(modid = SecondCourse.MOD_ID, value = Dist.CLIENT)
-public final class PictureScript {
+public final class PictureScript implements ClientModInitializer {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final int TABLE_Y = -60;
     private static final int LONGEST_RUN_SECONDS = 300;
@@ -60,9 +58,13 @@ public final class PictureScript {
     private final Minecraft minecraft = Minecraft.getInstance();
     private int shots;
 
-    @SubscribeEvent
-    public static void onTitle(ScreenEvent.Opening event) {
-        if (started || !(event.getNewScreen() instanceof TitleScreen)) {
+    @Override
+    public void onInitializeClient() {
+        ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> onTitle(screen));
+    }
+
+    private static void onTitle(Screen screen) {
+        if (started || !(screen instanceof TitleScreen)) {
             return;
         }
         started = true;
@@ -139,15 +141,12 @@ public final class PictureScript {
     }
 
     /** With the station off, a click with a bowl must serve as the block itself does. */
-    private void switchedOff() throws ReflectiveOperationException {
-        var field = SecondCourseConfig.class.getDeclaredField("FEAST");
-        field.setAccessible(true);
-        var feast = (ModConfigSpec.BooleanValue) field.get(null);
-        feast.set(false);
+    private void switchedOff() {
+        SecondCourseConfig.use(new SecondCourseConfig.Switches(true, false, true));
         BlockPos pos = place(0, "farmersdelight:roast_chicken_block", new ItemStack(Items.BOWL, 6));
         open(pos);
         report("switched off", pos);
-        feast.set(true);
+        SecondCourseConfig.use(SecondCourseConfig.Switches.ALL_ON);
     }
 
     private void rolls() {
@@ -298,15 +297,19 @@ public final class PictureScript {
     }
 
     private void leftDown() {
-        onClient(() -> minecraft.screen.mouseClicked(FocusScreen.forcedMouse[0], FocusScreen.forcedMouse[1], 0));
+        onClient(() -> minecraft.screen.mouseClicked(leftButton(), false));
     }
 
     private void leftUp() {
         onClient(() -> {
             if (minecraft.screen != null) {
-                minecraft.screen.mouseReleased(FocusScreen.forcedMouse[0], FocusScreen.forcedMouse[1], 0);
+                minecraft.screen.mouseReleased(leftButton());
             }
         });
+    }
+
+    private static MouseButtonEvent leftButton() {
+        return new MouseButtonEvent(FocusScreen.forcedMouse[0], FocusScreen.forcedMouse[1], new MouseButtonInfo(0, 0));
     }
 
     private void point(BlockPos pos, float x, float y, float z) {
@@ -325,21 +328,21 @@ public final class PictureScript {
 
     private void makeWorld() {
         onClient(() -> {
-            LevelSettings settings = new LevelSettings("pictures", GameType.SURVIVAL, false, Difficulty.PEACEFUL, true, new GameRules(),
-                    WorldDataConfiguration.DEFAULT);
+            LevelSettings settings = new LevelSettings("pictures", GameType.SURVIVAL,
+                    new LevelSettings.DifficultySettings(Difficulty.PEACEFUL, false, false), true, WorldDataConfiguration.DEFAULT);
             minecraft.createWorldOpenFlows().createFreshLevel("pictures_" + System.currentTimeMillis(), settings, new WorldOptions(1, false, false),
-                    registries -> registries.registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow(WorldPresets.FLAT).value()
+                    registries -> registries.lookupOrThrow(Registries.WORLD_PRESET).getOrThrow(WorldPresets.FLAT).value()
                             .createWorldDimensions(), new TitleScreen());
         });
         while (minecraft.player == null || minecraft.screen != null) {
             pause(200);
         }
         onServer(player -> {
-            MinecraftServer server = player.server;
+            MinecraftServer server = player.level().getServer();
             server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "time set 4000");
-            server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "gamerule doDaylightCycle false");
+            server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "gamerule advance_time false");
             for (int x = -11; x <= 15; x++) {
-                player.serverLevel().setBlockAndUpdate(new BlockPos(x, TABLE_Y, 0), Blocks.SPRUCE_PLANKS.defaultBlockState());
+                player.level().setBlockAndUpdate(new BlockPos(x, TABLE_Y, 0), Blocks.SPRUCE_PLANKS.defaultBlockState());
             }
         });
         pause(4000);
@@ -348,10 +351,10 @@ public final class PictureScript {
     /** Puts a block on the table, stands the player before it and fills the hand. */
     private BlockPos place(int x, String block, ItemStack held) {
         BlockPos pos = new BlockPos(x, TABLE_Y + 1, 0);
-        Block found = BuiltInRegistries.BLOCK.get(ResourceLocation.parse(block));
+        Block found = BuiltInRegistries.BLOCK.getValue(Identifier.parse(block));
         onServer(player -> {
-            player.serverLevel().setBlockAndUpdate(pos, found.defaultBlockState());
-            player.teleportTo(player.serverLevel(), x + 0.5, TABLE_Y, -1.2, 0, 25);
+            player.level().setBlockAndUpdate(pos, found.defaultBlockState());
+            player.teleportTo(player.level(), x + 0.5, TABLE_Y, -1.2, Set.of(), 0, 25, true);
         });
         give(held);
         onClient(() -> FocusScreen.forcedMouse = new double[]{5, 5});
@@ -362,7 +365,7 @@ public final class PictureScript {
     private void give(ItemStack... stacks) {
         onServer(player -> {
             player.getInventory().clearContent();
-            player.getInventory().selected = 0;
+            player.getInventory().setSelectedSlot(0);
             for (int i = 0; i < stacks.length; i++) {
                 player.getInventory().setItem(i, stacks[i]);
             }
@@ -371,7 +374,7 @@ public final class PictureScript {
     }
 
     private static ItemStack stack(String id, int count) {
-        Item item = BuiltInRegistries.ITEM.get(ResourceLocation.parse(id));
+        Item item = BuiltInRegistries.ITEM.getValue(Identifier.parse(id));
         if (item == Items.AIR) {
             LOGGER.error("PICTURES no item {}", id);
         }
@@ -381,17 +384,17 @@ public final class PictureScript {
     /** Lays the ingredients of the first mat recipe that makes {@code result}, as a hopper would. */
     private void lay(BlockPos pos, String result) {
         onServer(player -> {
-            var level = player.serverLevel();
-            var mat = (BakingMatBlockEntityImpl) level.getBlockEntity(pos);
+            var level = player.level();
+            var mat = (BakingMatBlockEntity) level.getBlockEntity(pos);
             var recipe = MatRecipes.all(level).stream()
-                    .filter(one -> BuiltInRegistries.ITEM.getKey(one.value().getResultItem(level.registryAccess()).getItem()).getPath()
-                            .contains(ResourceLocation.parse(result).getPath())).findFirst();
+                    .filter(one -> BuiltInRegistries.ITEM.getKey(one.value().getResultList().getFirst().create().getItem()).getPath()
+                            .contains(Identifier.parse(result).getPath())).findFirst();
             if (recipe.isEmpty()) {
-                LOGGER.error("PICTURES no mat recipe for {}: {}", result, MatRecipes.all(level).stream().map(one -> one.id().toString()).toList());
+                LOGGER.error("PICTURES no mat recipe for {}: {}", result, MatRecipes.all(level).stream().map(one -> one.id().identifier().toString()).toList());
                 return;
             }
             recipe.get().value().getIngredients().stream().filter(one -> !one.isEmpty())
-                    .forEach(one -> mat.addItem(one.getItems()[0].copyWithCount(1)));
+                    .forEach(one -> mat.addItem(new ItemStack(one.items().findFirst().orElseThrow())));
         });
         pause(500);
     }
@@ -414,15 +417,15 @@ public final class PictureScript {
     }
 
     private void report(String what, BlockPos pos) {
-        onServer(player -> LOGGER.info("PICTURES {}: {} | {}", what, player.serverLevel().getBlockState(pos),
-                List.copyOf(player.getInventory().items).stream().filter(one -> !one.isEmpty()).toList()));
+        onServer(player -> LOGGER.info("PICTURES {}: {} | {}", what, player.level().getBlockState(pos),
+                List.copyOf(player.getInventory().getNonEquipmentItems()).stream().filter(one -> !one.isEmpty()).toList()));
     }
 
     private void shot(String name) {
         shots++;
-        onClient(() -> minecraft.getToasts().clear());
+        onClient(() -> minecraft.getToastManager().clear());
         pause(40);
-        onClient(() -> Screenshot.grab(new File("."), name + ".png", minecraft.getMainRenderTarget(), message -> {
+        onClient(() -> Screenshot.grab(new File("."), name + ".png", minecraft.getMainRenderTarget(), 1, message -> {
         }));
     }
 

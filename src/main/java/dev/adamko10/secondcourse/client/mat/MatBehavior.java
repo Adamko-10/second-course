@@ -1,7 +1,7 @@
 package dev.adamko10.secondcourse.client.mat;
 
-import com.chefmooon.ubesdelight.common.block.entity.neoforge.BakingMatBlockEntityImpl;
-import com.chefmooon.ubesdelight.common.crafting.neoforge.BakingMatRecipeImpl;
+import chefmooon.ubesdelight.common.block.entity.BakingMatBlockEntity;
+import chefmooon.ubesdelight.common.crafting.BakingMatRecipe;
 import com.pockyl.diegesis.api.client.DiegesisParticles;
 import com.pockyl.diegesis.api.client.StationBehavior;
 import com.pockyl.diegesis.api.client.StationView;
@@ -12,10 +12,13 @@ import dev.adamko10.secondcourse.mat.MatRecipes;
 import dev.adamko10.secondcourse.mat.MatStation;
 import dev.adamko10.secondcourse.mat.RollingPins;
 import java.util.List;
+import java.util.UUID;
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
@@ -57,7 +60,7 @@ public final class MatBehavior implements StationBehavior {
     private List<ItemStack> lying = List.of();
     private boolean rolling;
     private MatRecipes.Work work;
-    private RecipeHolder<BakingMatRecipeImpl> lastRecipe;
+    private RecipeHolder<BakingMatRecipe> lastRecipe;
 
     private float clock;
     private boolean pressed;
@@ -95,7 +98,7 @@ public final class MatBehavior implements StationBehavior {
         Player player = Minecraft.getInstance().player;
         if (player != null && view.openedByUse() && player.inventoryMenu.getCarried().isEmpty()
                 && MatRecipes.isIngredient(view.level(), player.getMainHandItem())) {
-            put(view, player.getInventory().selected);
+            put(view, player.getInventory().getSelectedSlot());
         }
     }
 
@@ -122,7 +125,7 @@ public final class MatBehavior implements StationBehavior {
 
     /** Reads what lies on the mat. False when nothing changed since the last time. */
     private boolean look(StationView view) {
-        BakingMatBlockEntityImpl mat = MatStation.matAt(view.level(), view.pos());
+        BakingMatBlockEntity mat = MatStation.matAt(view.level(), view.pos());
         List<ItemStack> now = mat == null ? List.of() : MatRecipes.contents(mat);
         boolean nowRolling = mat != null && MatRecipes.isRolling(mat);
         if (nowRolling == rolling && ItemStack.listMatches(now, lying)) {
@@ -244,7 +247,7 @@ public final class MatBehavior implements StationBehavior {
         if (work != null) {
             return RollingPins.find(player, work.recipe().value().getTool());
         }
-        return player.getInventory().items.stream().filter(RollingPins::isPin).findFirst()
+        return player.getInventory().getNonEquipmentItems().stream().filter(RollingPins::isPin).findFirst()
                 .orElseGet(() -> RollingPins.isPin(player.getOffhandItem()) ? player.getOffhandItem() : ItemStack.EMPTY);
     }
 
@@ -372,13 +375,15 @@ public final class MatBehavior implements StationBehavior {
     }
 
     @Override
-    public void onEffect(StationView view, ResourceLocation effect, String node, CompoundTag data) {
-        if (!data.hasUUID(MatStation.PLAYER)) {
+    public void onEffect(StationView view, Identifier effect, String node, CompoundTag data) {
+        UUID cook = data.read(MatStation.PLAYER, UUIDUtil.CODEC).orElse(null);
+        if (cook == null) {
             return;
         }
         Player player = Minecraft.getInstance().player;
-        boolean mine = player != null && player.getUUID().equals(data.getUUID(MatStation.PLAYER));
-        ItemStack stack = ItemStack.parseOptional(view.level().registryAccess(), data.getCompound(MatStation.STACK));
+        boolean mine = player != null && player.getUUID().equals(cook);
+        ItemStack stack = data.read(MatStation.STACK, ItemStack.CODEC, view.level().registryAccess().createSerializationContext(NbtOps.INSTANCE))
+                .orElse(ItemStack.EMPTY);
         if (MatStation.EFFECT_ROLLED.equals(effect)) {
             if (!mine && !pressed && sweep < 0) {
                 pin.show(stack);
@@ -392,7 +397,7 @@ public final class MatBehavior implements StationBehavior {
                 say(view, text("made", stack.getHoverName(), stack.getCount()));
             }
         } else if (MatStation.EFFECT_REFUSED.equals(effect) && mine) {
-            say(view, text(data.getString(MatStation.WHY)));
+            say(view, text(data.getStringOr(MatStation.WHY, "")));
         }
     }
 }

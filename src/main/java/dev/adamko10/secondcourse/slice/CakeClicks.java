@@ -1,60 +1,34 @@
 package dev.adamko10.secondcourse.slice;
 
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.util.TriState;
-import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
 /**
  * Lets the station open at the vanilla cake. Farmer's Delight cuts that cake from the block-use event, before Diegesis gets to
- * open a station there. So for a click that opens the station the event is hidden from Farmer's Delight: cancelled just before its
- * listener and given back just after it.
+ * open a station there. So its listener lets a click pass that opens the station (CakeKnifeMixin); everybody else hears it as always.
  */
-final class CakeClicks {
-    /** The event being hidden. In singleplayer the client and the server fire theirs on two threads at once. */
-    private static final ThreadLocal<Hidden> HIDDEN = new ThreadLocal<>();
-
-    /** What the event allowed before: cancelling it also forbids the block and the item, and giving it back must undo that too. */
-    private record Hidden(PlayerInteractEvent.RightClickBlock event, TriState useBlock, TriState useItem) {
-    }
-
+public final class CakeClicks {
     private CakeClicks() {
     }
 
-    /** Runs before Farmer's Delight. */
-    static void hide(PlayerInteractEvent.RightClickBlock event) {
-        HIDDEN.remove();
-        if (opensStation(event)) {
-            HIDDEN.set(new Hidden(event, event.getUseBlock(), event.getUseItem()));
-            event.setCanceled(true);
-        }
-    }
-
-    /** Runs after Farmer's Delight, and also hears cancelled events. */
-    static void giveBack(PlayerInteractEvent.RightClickBlock event) {
-        Hidden hidden = HIDDEN.get();
-        if (hidden != null && hidden.event() == event) {
-            HIDDEN.remove();
-            event.setCanceled(false);
-            event.setUseBlock(hidden.useBlock());
-            event.setUseItem(hidden.useItem());
-        }
-    }
-
-    private static boolean opensStation(PlayerInteractEvent.RightClickBlock event) {
-        BlockState state = event.getLevel().getBlockState(event.getPos());
-        return event.getHand() == InteractionHand.MAIN_HAND && state.is(Blocks.CAKE)
-                && (event.getLevel().isClientSide() || isQuestion(event))
-                && SliceStation.opens(event.getEntity(), event.getPos(), state);
+    /** Whether this click on a block opens the station, so that Farmer's Delight must not cut. */
+    public static boolean opensStation(Player player, Level level, InteractionHand hand, BlockHitResult hit) {
+        BlockState state = level.getBlockState(hit.getBlockPos());
+        return hand == InteractionHand.MAIN_HAND && state.is(Blocks.CAKE)
+                && (level.isClientSide() || isQuestion(hit))
+                && SliceStation.opens(player, hit.getBlockPos(), state);
     }
 
     /**
      * On the server Diegesis fires the event only to ask whether the player may use the block, always at the block's exact middle.
      * A real click there is one that opened no station, and it stays Farmer's Delight's.
      */
-    private static boolean isQuestion(PlayerInteractEvent.RightClickBlock event) {
-        return event.getHitVec().getLocation().equals(Vec3.atCenterOf(event.getPos()));
+    private static boolean isQuestion(BlockHitResult hit) {
+        return hit.getLocation().equals(Vec3.atCenterOf(hit.getBlockPos()));
     }
 }

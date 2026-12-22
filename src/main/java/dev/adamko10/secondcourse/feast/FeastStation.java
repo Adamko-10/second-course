@@ -8,7 +8,7 @@ import java.util.Collection;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
@@ -20,7 +20,7 @@ import vectorwing.farmersdelight.common.block.FeastBlock;
  * only owner of its portions, so two players can work at one dish.
  */
 public final class FeastStation {
-    public static final ResourceLocation ID = SecondCourse.id("feast");
+    public static final Identifier ID = SecondCourse.id("feast");
 
     /** Serves a portion. {@link #FROM} says what the container is taken from, {@link #ALL} goes on while there are containers. */
     public static final String ACTION_SERVE = "serve";
@@ -30,11 +30,11 @@ public final class FeastStation {
     public static final String ALL = "all";
 
     /** A portion was served to the player {@link #PLAYER}. */
-    public static final ResourceLocation EFFECT_SERVED = SecondCourse.id("feast_served");
+    public static final Identifier EFFECT_SERVED = SecondCourse.id("feast_served");
     /** The player {@link #PLAYER} has no container for this dish. */
-    public static final ResourceLocation EFFECT_NO_CONTAINER = SecondCourse.id("feast_no_container");
+    public static final Identifier EFFECT_NO_CONTAINER = SecondCourse.id("feast_no_container");
     /** This feast does not serve the usual way: from now on it keeps its own use. */
-    public static final ResourceLocation EFFECT_OWN_WAY = SecondCourse.id("feast_own_way");
+    public static final Identifier EFFECT_OWN_WAY = SecondCourse.id("feast_own_way");
     public static final String PLAYER = "player";
 
     public static final StationType TYPE = Diegesis.station(ID)
@@ -68,7 +68,7 @@ public final class FeastStation {
         }
         // Only the client may refuse here: a server's refusal comes too late, the client has already held back the block's own
         // use. So a server that knows better lets the player in and tells the client (FeastLogic.tick).
-        if (player.level().isClientSide && Feast.isLeftAlone(state.getBlock())) {
+        if (player.level().isClientSide() && Feast.isLeftAlone(state.getBlock())) {
             return false;
         }
         ItemStack held = player.getMainHandItem();

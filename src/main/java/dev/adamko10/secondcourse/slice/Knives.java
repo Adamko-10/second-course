@@ -3,7 +3,7 @@ package dev.adamko10.secondcourse.slice;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import vectorwing.farmersdelight.common.utility.ItemUtils;
+import vectorwing.farmersdelight.common.tag.ModTags;
 
 /** The knife a player cuts with: on the cursor, in a hand, or anywhere in the inventory. */
 public final class Knives {
@@ -13,8 +13,9 @@ public final class Knives {
     private Knives() {
     }
 
+    /** The very question the pies and the cake ask here before they let themselves be cut. */
     public static boolean isKnife(ItemStack stack) {
-        return !stack.isEmpty() && ItemUtils.isKnife(stack);
+        return stack.is(ModTags.Items.KNIVES);
     }
 
     /** The knife the player would cut with, or an empty stack. */
@@ -34,7 +35,7 @@ public final class Knives {
         if (slot == NONE) {
             return false;
         }
-        int hand = player.getInventory().selected;
+        int hand = player.getInventory().getSelectedSlot();
         swap(player, slot, hand);
         try {
             work.run();
@@ -47,7 +48,7 @@ public final class Knives {
     /** Runs {@code work} with an empty main hand, as a normal bite is taken, and puts the item back after it. */
     static void withEmptyHand(Player player, Runnable work) {
         Inventory inventory = player.getInventory();
-        int hand = inventory.selected;
+        int hand = inventory.getSelectedSlot();
         ItemStack held = inventory.getItem(hand);
         inventory.setItem(hand, ItemStack.EMPTY);
         try {
@@ -81,14 +82,14 @@ public final class Knives {
         if (isKnife(player.inventoryMenu.getCarried())) {
             return ON_CURSOR;
         }
-        if (isKnife(inventory.getSelected())) {
-            return inventory.selected;
+        if (isKnife(inventory.getSelectedItem())) {
+            return inventory.getSelectedSlot();
         }
         if (isKnife(inventory.getItem(Inventory.SLOT_OFFHAND))) {
             return Inventory.SLOT_OFFHAND;
         }
-        for (int slot = 0; slot < inventory.items.size(); slot++) {
-            if (isKnife(inventory.items.get(slot))) {
+        for (int slot = 0; slot < Inventory.INVENTORY_SIZE; slot++) {
+            if (isKnife(inventory.getItem(slot))) {
                 return slot;
             }
         }

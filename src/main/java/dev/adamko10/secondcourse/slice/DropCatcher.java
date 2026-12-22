@@ -1,11 +1,15 @@
 package dev.adamko10.secondcourse.slice;
 
+import dev.adamko10.secondcourse.SecondCourse;
 import java.util.List;
+import net.fabricmc.fabric.api.event.Event;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.minecraft.core.BlockPos;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 
 /**
  * Catches the items a block throws out while it is cut, so that they go to the cook instead of onto the floor. The block itself
@@ -22,6 +26,13 @@ final class DropCatcher {
     private DropCatcher() {
     }
 
+    /** Listens last, so an item another mod already took away is not given a second time. */
+    static void register() {
+        Identifier last = SecondCourse.id("catch_slices");
+        ServerEntityEvents.ALLOW_LOAD.addPhaseOrdering(Event.DEFAULT_PHASE, last);
+        ServerEntityEvents.ALLOW_LOAD.register(last, (entity, in, reason, isLoadedFromDisk) -> !isCaught(entity, in));
+    }
+
     /** Runs {@code work} and puts every item thrown out at {@code at} meanwhile into {@code into}. */
     static void during(Level in, BlockPos at, List<ItemStack> into, Runnable work) {
         level = in;
@@ -36,15 +47,13 @@ final class DropCatcher {
         }
     }
 
-    /** Listens last, so an item another mod already took away is not given a second time. */
-    static void onEntityJoin(EntityJoinLevelEvent event) {
-        if (level == null || event.getLevel() != level || !(event.getEntity() instanceof ItemEntity item)
-                || !item.position().closerThan(pos.getCenter(), REACH)) {
-            return;
+    private static boolean isCaught(Entity entity, Level in) {
+        if (level == null || in != level || !(entity instanceof ItemEntity item) || !item.position().closerThan(pos.getCenter(), REACH)) {
+            return false;
         }
         if (!item.getItem().isEmpty()) {
             caught.add(item.getItem().copy());
         }
-        event.setCanceled(true);
+        return true;
     }
 }

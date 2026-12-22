@@ -1,21 +1,22 @@
 package dev.adamko10.secondcourse.gametest;
 
-import com.chefmooon.ubesdelight.common.block.entity.neoforge.BakingMatBlockEntityImpl;
+import chefmooon.ubesdelight.common.block.entity.BakingMatBlockEntity;
 import dev.adamko10.secondcourse.mat.MatRecipes;
 import dev.adamko10.secondcourse.mat.MatStation;
 import java.util.ArrayList;
 import java.util.List;
+import net.fabricmc.fabric.api.entity.FakePlayer;
+import net.fabricmc.fabric.impl.recipe.sync.RecipeSyncImpl;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
-import net.neoforged.neoforge.common.util.FakePlayer;
 
 /** A mat with players at it. Apart from {@link MatTests}, because it names classes of Ube's Delight, which may be missing. */
 final class MatTable {
@@ -26,12 +27,12 @@ final class MatTable {
 
     MatTable(GameTestHelper helper) {
         this.helper = helper;
-        helper.setBlock(TABLE, BuiltInRegistries.BLOCK.get(ResourceLocation.parse("ubesdelight:baking_mat_bamboo")));
+        helper.setBlock(TABLE, BuiltInRegistries.BLOCK.getValue(Identifier.parse("ubesdelight:baking_mat_bamboo")));
         pos = helper.absolutePos(TABLE);
     }
 
     static Item item(String id) {
-        return BuiltInRegistries.ITEM.getOptional(ResourceLocation.parse(id)).orElseThrow(() -> new IllegalArgumentException("No item " + id));
+        return BuiltInRegistries.ITEM.getOptional(Identifier.parse(id)).orElseThrow(() -> new IllegalArgumentException("No item " + id));
     }
 
     static ItemStack pin() {
@@ -80,7 +81,7 @@ final class MatTable {
         TestStations.act(cook, pos, MatStation.ACTION_FILL, data);
     }
 
-    private BakingMatBlockEntityImpl mat() {
+    private BakingMatBlockEntity mat() {
         return MatStation.matAt(helper.getLevel(), pos);
     }
 
@@ -124,17 +125,17 @@ final class MatTable {
         for (var recipe : MatRecipes.all(helper.getLevel())) {
             mat().clearInventory();
             for (var ingredient : recipe.value().getIngredients()) {
-                ItemStack piece = ingredient.getItems()[0].copy();
+                ItemStack piece = new ItemStack(ingredient.items().findFirst().orElseThrow());
                 if (!MatRecipes.isIngredient(helper.getLevel(), piece)) {
-                    wrong.add(recipe.id() + " needs " + piece);
+                    wrong.add(recipe.id().identifier() + " needs " + piece);
                 }
                 mat().addItem(piece);
             }
             var work = MatRecipes.work(helper.getLevel(), mat(), null);
-            boolean right = work.isPresent() && ItemStack.isSameItem(work.get().result(), recipe.value().getResultList().getFirst())
+            boolean right = work.isPresent() && ItemStack.isSameItem(work.get().result(), recipe.value().getResultList().getFirst().create())
                     && work.get().left() == recipe.value().getProcessStages().size() + 1;
             if (!right) {
-                wrong.add(recipe.id().toString());
+                wrong.add(recipe.id().identifier().toString());
             }
         }
         mat().clearInventory();
@@ -143,5 +144,10 @@ final class MatTable {
 
     int recipes() {
         return MatRecipes.all(helper.getLevel()).size();
+    }
+
+    /** Without this the book is empty and the mat shows no result: a client knows only the recipes it is sent. */
+    boolean recipesReachTheClient() {
+        return MatRecipes.all(helper.getLevel()).stream().allMatch(recipe -> RecipeSyncImpl.isSynced(recipe.value().getSerializer()));
     }
 }

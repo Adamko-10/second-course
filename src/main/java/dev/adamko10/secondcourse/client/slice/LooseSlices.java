@@ -2,13 +2,15 @@ package dev.adamko10.secondcourse.client.slice;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.pockyl.diegesis.api.client.NodeView;
+import com.pockyl.diegesis.api.client.SceneBuffers;
 import com.pockyl.diegesis.api.client.StationView;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.Sheets;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.neoforged.neoforge.client.model.data.ModelData;
+import net.minecraft.util.RandomSource;
 import org.joml.Vector3f;
 
 /** Slices that have just been cut: each slides out of the dish and is gone; Diegesis shows the item flying to the inventory. */
@@ -19,6 +21,10 @@ final class LooseSlices {
     private static final float REST_SECONDS = 0.12F;
     private static final float LIFT = 5;
     private static final float LIFT_SECONDS = 0.25F;
+
+    /** Every block gives its model parts by chance; the same seed gives the same ones in each frame. */
+    private static final long SEED = 42;
+    private static final int[] NO_TINTS = {};
 
     private final List<Loose> loose = new ArrayList<>();
     private int next;
@@ -70,11 +76,12 @@ final class LooseSlices {
         });
     }
 
-    private static void paint(CutPlan plan, PoseStack pose, MultiBufferSource buffers, int light) {
+    private static void paint(CutPlan plan, PoseStack pose, SceneBuffers buffers, int light) {
         pose.pushPose();
         pose.mulPose(plan.pose());
-        Minecraft.getInstance().getBlockRenderer().renderSingleBlock(plan.single(), pose, buffers, light, OverlayTexture.NO_OVERLAY,
-                ModelData.EMPTY, null);
+        List<BlockStateModelPart> parts = new ArrayList<>();
+        Minecraft.getInstance().getModelManager().getBlockStateModelSet().get(plan.single()).collectParts(RandomSource.create(SEED), parts);
+        buffers.submits().submitBlockModel(pose, Sheets.cutoutBlockItemSheet(), parts, NO_TINTS, light, OverlayTexture.NO_OVERLAY, 0);
         pose.popPose();
     }
 }

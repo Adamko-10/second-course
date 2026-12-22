@@ -4,6 +4,11 @@
 
 Second Course is made new from the start.
 
+### On Fabric 26.1.2
+- The same as on NeoForge 1.21.1. The settings open from Mod Menu, if you have it; it is not needed.
+- Needs Farmer's Delight Refabricated 26.1-3.6.30, Hands-On Delight 1.9.1, Diegesis 1.0.0-beta.28 and Fabric API 0.155.3, or newer.
+- With Ube's Delight, 0.4.15 or newer.
+
 ### New
 - Feasts: serve the portions of every Farmer's Delight feast by hand.
 - Pies and cakes: draw your knife along the line and cut slices by hand.
@@ -12,8 +17,7 @@ Second Course is made new from the start.
 
 ### Changed
 - Baking mat: written new. You see what you will get and how many rolls are left.
-- Needs Diegesis 1.0.0-beta.28, Hands-On Delight 1.10.1 and Farmer's Delight 1.3.4, or newer. Later versions of these mods are no longer
-  locked out.
+- Later versions of the mods it needs are no longer locked out.
 - The mod has a new id (`second_course`). Remove the old file (0.1.0) before you put this one in.
 
 ### Known limits

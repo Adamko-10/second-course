@@ -5,6 +5,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
@@ -37,7 +38,8 @@ public record Feast(BlockState state, int servings, int most, ItemStack portion,
             int servings = state.getValue(property);
             // Some feasts look the next portion up by the number left and have none for 0.
             ItemStack portion = servings > 0 ? block.getServingItem(state) : ItemStack.EMPTY;
-            ItemStack container = portion.hasCraftingRemainingItem() ? portion.getCraftingRemainingItem() : ItemStack.EMPTY;
+            ItemStackTemplate rest = portion.getCraftingRemainder();
+            ItemStack container = rest == null ? ItemStack.EMPTY : rest.create();
             return Optional.of(new Feast(state, servings, block.getMaxServings(), portion, container));
         } catch (RuntimeException e) {
             if (leaveAlone(state.getBlock())) {

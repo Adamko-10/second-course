@@ -12,30 +12,39 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.Reader;
 import java.nio.charset.StandardCharsets;
-import net.minecraft.gametest.framework.GameTest;
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
  * The scene files read as the client reads them. One mistake in a file and its station shows nothing, with only a line in the log, so
  * this finds it without starting a client. It needs Diegesis's own reader of node templates, which is not in its public API.
  */
-@GameTestHolder(SecondCourse.MOD_ID)
-@PrefixGameTestTemplate(false)
 public final class SceneTests {
     private static final String FOLDER = "/assets/second_course/diegesis/scenes/";
 
-    private SceneTests() {
+    @GameTest(structure = FoundationTests.PLATFORM, maxTicks = FoundationTests.TICKS)
+    public void feastSceneIsRead(GameTestHelper helper) throws IOException {
+        check(helper, "feast", "dish", "hand", "portion_0", "portion_9");
+        helper.succeed();
     }
 
-    @GameTest(template = FoundationTests.PLATFORM)
-    public static void feastSceneIsRead(GameTestHelper helper) throws IOException {
-        SceneDefinition scene = read(helper, "feast");
-        for (String node : new String[] {"dish", "hand", "portion_0", "portion_9"}) {
-            helper.assertTrue(scene.nodes().stream().anyMatch(found -> found.id().equals(node)), "The scene has no node " + node);
-        }
+    @GameTest(structure = FoundationTests.PLATFORM, maxTicks = FoundationTests.TICKS)
+    public void matSceneIsRead(GameTestHelper helper) throws IOException {
+        check(helper, "mat", "mat", "catch", "pin", "result", "mark_0", "mark_5", "book_open");
         helper.succeed();
+    }
+
+    @GameTest(structure = FoundationTests.PLATFORM, maxTicks = FoundationTests.TICKS)
+    public void sliceSceneIsRead(GameTestHelper helper) throws IOException {
+        check(helper, "slice", "dish", "guide_edge", "guide", "groove", "knife_turn", "slice_0", "slice_3");
+        helper.succeed();
+    }
+
+    private static void check(GameTestHelper helper, String name, String... nodes) throws IOException {
+        SceneDefinition scene = read(helper, name);
+        for (String node : nodes) {
+            helper.assertTrue(scene.nodes().stream().anyMatch(found -> found.id().equals(node)), "The scene " + name + " has no node " + node);
+        }
     }
 
     static SceneDefinition read(GameTestHelper helper, String name) throws IOException {

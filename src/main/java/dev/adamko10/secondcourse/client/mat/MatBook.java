@@ -23,7 +23,7 @@ public final class MatBook implements BookSource {
             read = recipes;
             pages = recipes.stream()
                     .filter(recipe -> !recipe.value().getResultList().isEmpty())
-                    .map(recipe -> new BookPage(recipe.id(), recipe.value().getResultList().getFirst().copy(), recipe.value().getIngredients()))
+                    .map(recipe -> new BookPage(recipe.id().identifier(), recipe.value().getResultList().getFirst().create(), recipe.value().getIngredients()))
                     .toList();
         }
         return pages;

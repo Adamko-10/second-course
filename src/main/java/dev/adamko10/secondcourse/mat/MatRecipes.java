@@ -1,19 +1,23 @@
 package dev.adamko10.secondcourse.mat;
 
-import com.chefmooon.ubesdelight.common.block.BakingMatBlock;
-import com.chefmooon.ubesdelight.common.block.entity.neoforge.BakingMatBlockEntityImpl;
-import com.chefmooon.ubesdelight.common.crafting.neoforge.BakingMatRecipeImpl;
-import com.chefmooon.ubesdelight.common.registry.neoforge.UbesDelightRecipeTypesImpl;
+import chefmooon.ubesdelight.common.block.BakingMatBlock;
+import chefmooon.ubesdelight.common.block.entity.BakingMatBlockEntity;
+import chefmooon.ubesdelight.common.crafting.BakingMatRecipe;
+import chefmooon.ubesdelight.common.registry.UbesDelightRecipeTypes;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.items.wrapper.RecipeWrapper;
+import vectorwing.farmersdelight.refabricated.inventory.RecipeWrapper;
 
-/** What can be rolled, read from the recipe manager each time, so data packs and other mods count too. */
+/**
+ * What can be rolled, read from the game's recipes each time, so data packs and other mods count too. Since Minecraft 1.21.2 a client
+ * knows no recipes by itself; those of the mat are sent by Fabric, because Ube's Delight asks for it.
+ */
 public final class MatRecipes {
     /**
      * What the mat is making.
@@ -21,28 +25,37 @@ public final class MatRecipes {
      * @param result one stack of what comes out for certain
      * @param left   how many rolls it still takes, the last one included
      */
-    public record Work(RecipeHolder<BakingMatRecipeImpl> recipe, ItemStack result, int left) {
+    public record Work(RecipeHolder<BakingMatRecipe> recipe, ItemStack result, int left) {
     }
 
     private MatRecipes() {
     }
 
-    public static List<RecipeHolder<BakingMatRecipeImpl>> all(Level level) {
-        return level.getRecipeManager().getAllRecipesFor(UbesDelightRecipeTypesImpl.BAKING_MAT.get());
+    public static List<RecipeHolder<BakingMatRecipe>> all(Level level) {
+        if (level instanceof ServerLevel server) {
+            return server.recipeAccess().getRecipes().stream().filter(recipe -> recipe.value() instanceof BakingMatRecipe)
+                    .map(MatRecipes::ofTheMat).toList();
+        }
+        return List.copyOf(level.recipeAccess().getSynchronizedRecipes().getAllOfType(UbesDelightRecipeTypes.BAKING_MAT.get()));
+    }
+
+    @SuppressWarnings("unchecked")
+    private static RecipeHolder<BakingMatRecipe> ofTheMat(RecipeHolder<?> recipe) {
+        return (RecipeHolder<BakingMatRecipe>) recipe;
     }
 
     /** Half-rolled dough lies on the mat: the mat then neither takes nor gives anything until it is done. */
-    public static boolean isRolling(BakingMatBlockEntityImpl mat) {
+    public static boolean isRolling(BakingMatBlockEntity mat) {
         return mat.getBlockState().getValue(BakingMatBlock.PROCESSING);
     }
 
     /** Nothing lies on the mat. Its own isEmpty looks at the first place only, which a hopper may have cleared alone. */
-    public static boolean isBare(BakingMatBlockEntityImpl mat) {
+    public static boolean isBare(BakingMatBlockEntity mat) {
         return contents(mat).isEmpty();
     }
 
     /** What lies on the mat, without the gaps. */
-    public static List<ItemStack> contents(BakingMatBlockEntityImpl mat) {
+    public static List<ItemStack> contents(BakingMatBlockEntity mat) {
         return mat.getItems().stream().filter(stack -> !stack.isEmpty()).toList();
     }
 
@@ -51,18 +64,23 @@ public final class MatRecipes {
      *
      * @param last the recipe of the roll before, tried first as the mat itself does; may be null
      */
-    public static Optional<Work> work(Level level, BakingMatBlockEntityImpl mat, RecipeHolder<BakingMatRecipeImpl> last) {
+    public static Optional<Work> work(Level level, BakingMatBlockEntity mat, RecipeHolder<BakingMatRecipe> last) {
         if (isBare(mat)) {
             return Optional.empty();
         }
-        return level.getRecipeManager()
-                .getRecipeFor(UbesDelightRecipeTypesImpl.BAKING_MAT.get(), new RecipeWrapper(mat.getInventory()), level, last)
+        return find(level, new RecipeWrapper(mat.getInventory()), last)
                 .filter(recipe -> !recipe.value().getResultList().isEmpty())
-                .map(recipe -> new Work(recipe, recipe.value().getResultList().getFirst().copy(), rollsLeft(recipe.value(), mat)));
+                .map(recipe -> new Work(recipe, recipe.value().getResultList().getFirst().create(), rollsLeft(recipe.value(), mat)));
+    }
+
+    private static Optional<RecipeHolder<BakingMatRecipe>> find(Level level, RecipeWrapper lying, RecipeHolder<BakingMatRecipe> last) {
+        var type = UbesDelightRecipeTypes.BAKING_MAT.get();
+        return level instanceof ServerLevel server ? server.recipeAccess().getRecipeFor(type, lying, level, last)
+                : level.recipeAccess().getSynchronizedRecipes().getFirstMatch(type, lying, level, last);
     }
 
     /** The first roll makes the first stage, each further one the next stage, and one more the finished thing. */
-    private static int rollsLeft(BakingMatRecipeImpl recipe, BakingMatBlockEntityImpl mat) {
+    private static int rollsLeft(BakingMatRecipe recipe, BakingMatBlockEntity mat) {
         List<Ingredient> stages = recipe.getProcessStages();
         if (!isRolling(mat)) {
             return stages.size() + 1;

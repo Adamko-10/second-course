@@ -1,6 +1,6 @@
 package dev.adamko10.secondcourse.mat;
 
-import com.chefmooon.ubesdelight.common.tag.CommonTags;
+import chefmooon.ubesdelight.common.tag.CommonTags;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -25,7 +25,7 @@ public final class RollingPins {
                 return stack;
             }
         }
-        for (ItemStack stack : player.getInventory().items) {
+        for (ItemStack stack : player.getInventory().getNonEquipmentItems()) {
             if (isPin(stack) && tool.test(stack)) {
                 return stack;
             }

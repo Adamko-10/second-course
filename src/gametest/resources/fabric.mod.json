@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "second_course_tests",
+  "version": "1.0.0",
+  "name": "Second Course: server tests",
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["dev.adamko10.secondcourse.gametest.StubbornFeast$Registration"],
+    "fabric-gametest": [
+      "dev.adamko10.secondcourse.gametest.FoundationTests",
+      "dev.adamko10.secondcourse.gametest.FeastTests",
+      "dev.adamko10.secondcourse.gametest.SliceTests",
+      "dev.adamko10.secondcourse.gametest.MatTests",
+      "dev.adamko10.secondcourse.gametest.RollGestureTests",
+      "dev.adamko10.secondcourse.gametest.SceneTests",
+      "dev.adamko10.secondcourse.gametest.ConfigTests",
+      "dev.adamko10.secondcourse.client.slice.CutPlanTests"
+    ]
+  },
+  "depends": {
+    "second_course": "*",
+    "fabric-gametest-api-v1": "*"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "second_course_shots",
+  "version": "1.0.0",
+  "name": "Second Course: pictures",
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["dev.adamko10.secondcourse.client.slice.PictureScript"]
+  },
+  "depends": {
+    "second_course": "*"
+  }
+}
