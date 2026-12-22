@@ -27,16 +27,18 @@ Sneak, or hold something else, and every block works as it always did.
 
 ## What you need
 
-NeoForge 1.21.1, [Farmer's Delight](https://www.curseforge.com/minecraft/mc-mods/farmers-delight) 1.3.4 or newer,
-Hands-On Delight 1.10.1 or newer and Diegesis 1.0.0-beta.28 or newer. Ube's Delight 0.4.15 or newer is optional.
+Fabric 1.21.1 with Fabric API 0.116.2 or newer,
+[Farmer's Delight Refabricated](https://www.curseforge.com/minecraft/mc-mods/farmers-delight-refabricated) 3.3.6 or newer (it asks for
+Fabric Loader 0.19 or newer), Hands-On Delight 1.10.1 or newer and Diegesis 1.0.0-beta.28 or newer. Ube's Delight 0.4.16 or newer is
+optional.
 In multiplayer the server and all players need the mod.
 
 If you had the old Second Course (0.1.0), remove its file first.
 
 ## Settings
 
-Each station can be switched off: `mat`, `feast` and `slice` in `second_course-server.toml`, or in the game with Mods > Second Course >
-Config while you are in a world. The server's settings count for everybody.
+Each station can be switched off: `mat`, `feast` and `slice` in `config/second_course-server.toml` (after a change use `/reload`, or open
+the world again), or in the game's list of mods if you have Mod Menu. The server's settings count for everybody.
 
 ## For pack makers
 
@@ -47,7 +49,10 @@ Cakes of other mods do not open by themselves. If a knife cuts such a cake into 
 
 - `src/main`: the mod. One package per station: `mat`, `feast`, `slice` (both sides) and `client.mat`, `client.feast`,
   `client.slice`. Only the mat packages may name classes of Ube's Delight, and they are only loaded when it is installed.
-- `src/gametest`: automatic server tests (`gradlew runGameTestServer`, and with `-PwithoutUbes` without Ube's Delight).
+- What only Fabric needs: `ConfigSync`, `SecondCourseConfig` (the file), `client.ConfigScreen` with `client.ModMenuEntry`, and the two
+  mixins in `mixin`. The NeoForge version is on the branch `main`.
+- `src/gametest`: automatic server tests (`gradlew runGameTestServer`, and with `-PwithoutUbes` without Ube's Delight). They play with
+  the released jars: Farmer's Delight Refabricated for 1.21.1 does not load in a development run.
 - `src/shots`: a scripted client that plays every station and saves pictures in `run/shots/screenshots` (`gradlew runShots`).
 - Neither of the last two is in the released jar.
 

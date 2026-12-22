@@ -1,10 +1,11 @@
 package dev.adamko10.secondcourse.gametest;
 
 import com.pockyl.diegesis.api.Diegesis;
-import dev.adamko10.secondcourse.SecondCourse;
 import dev.adamko10.secondcourse.slice.Pastry;
 import dev.adamko10.secondcourse.slice.SliceStation;
 import java.util.List;
+import net.fabricmc.fabric.api.entity.FakePlayer;
+import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -23,23 +24,15 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.util.FakePlayer;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import vectorwing.farmersdelight.common.block.PieBlock;
 import vectorwing.farmersdelight.common.registry.ModBlocks;
 import vectorwing.farmersdelight.common.registry.ModItems;
 
 /** Pies and cakes: the right slices, never one too many or too few, and no use taken away from the block. */
-@GameTestHolder(SecondCourse.MOD_ID)
-@PrefixGameTestTemplate(false)
-public final class SliceTests {
+public final class SliceTests implements FabricGameTest {
     private static final BlockPos TABLE = new BlockPos(4, 1, 4);
     private static final int CAKE_SLICES = 7;
     private static final int PIE_SLICES = 4;
-
-    private SliceTests() {
-    }
 
     @GameTest(template = FoundationTests.PLATFORM)
     public static void everyPieGivesAllItsSlices(GameTestHelper helper) {
@@ -92,6 +85,25 @@ public final class SliceTests {
         cook.gameMode.useItemOn(cook, helper.getLevel(), cook.getMainHandItem(), InteractionHand.MAIN_HAND, hit);
         assertGoneSlices(helper, 1);
         assertFloor(helper, 1);
+        helper.succeed();
+    }
+
+    /** The click passes Farmer's Delight by, but a mod that protects the place must still be asked, at opening and at each cut. */
+    @GameTest(template = FoundationTests.PLATFORM)
+    public static void aProtectedCakeStaysWhole(GameTestHelper helper) {
+        FakePlayer cook = cook(helper, Blocks.CAKE);
+        BlockPos pos = helper.absolutePos(TABLE);
+        ClaimedLand.BLOCKS.add(pos);
+        helper.assertFalse(TestStations.open(cook, pos), "The station opened on protected land");
+        ClaimedLand.BLOCKS.remove(pos);
+        open(helper, cook);
+        ClaimedLand.BLOCKS.add(pos);
+        act(helper, cook, SliceStation.ACTION_CUT, 0);
+        cook.getFoodData().setFoodLevel(4);
+        act(helper, cook, SliceStation.ACTION_EAT, 0);
+        ClaimedLand.BLOCKS.remove(pos);
+        assertGoneSlices(helper, 0);
+        assertFloor(helper, 0);
         helper.succeed();
     }
 

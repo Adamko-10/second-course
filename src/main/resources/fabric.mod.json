@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "second_course",
+  "version": "${modVersion}",
+  "name": "Hands-On Delight Addition: Second Course",
+  "description": "Hands-On Delight lets you cook by hand. Second Course lets you serve by hand: portion out feasts, cut pies and cakes, and roll dough on the baking mat of Ube's Delight.",
+  "authors": ["Adamko_10"],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["dev.adamko10.secondcourse.SecondCourse"],
+    "client": ["dev.adamko10.secondcourse.client.SecondCourseClient"],
+    "modmenu": ["dev.adamko10.secondcourse.client.ModMenuEntry"]
+  },
+  "mixins": ["second_course.mixins.json"],
+  "depends": {
+    "fabricloader": ">=${loaderVersion}",
+    "fabric-api": ">=${fabricApiVersion}",
+    "minecraft": "${minecraftVersion}",
+    "java": ">=21",
+    "farmersdelight": ">=1.21.1-3.3.6",
+    "diegesis": ">=1.0.0-beta.28",
+    "handson_delight": ">=1.10.1"
+  },
+  "suggests": {
+    "ubesdelight": "*"
+  },
+  "breaks": {
+    "handson_bridges": "*",
+    "ubesdelight": "<0.4.16"
+  }
+}

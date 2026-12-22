@@ -1,7 +1,7 @@
 package dev.adamko10.secondcourse.client.slice;
 
-import dev.adamko10.secondcourse.SecondCourse;
 import dev.adamko10.secondcourse.slice.Pastry;
+import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -12,23 +12,16 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import org.joml.Vector3f;
 import vectorwing.farmersdelight.common.block.PieBlock;
 
 /** Where the knife has to go, worked out for every pie, every way it can lie, and every side a cook can stand on. */
-@GameTestHolder(SecondCourse.MOD_ID)
-@PrefixGameTestTemplate(false)
-public final class CutPlanTests {
-    private static final String PLATFORM = "platform";
+public final class CutPlanTests implements FabricGameTest {
+    private static final String PLATFORM = "second_course:platform";
     private static final BlockPos TABLE = new BlockPos(4, 1, 4);
     private static final int[] PIE_CUTS = {2, 1, 1, 0};
     private static final float NEAR = 0.05F;
     private static final int SIDES = 4;
-
-    private CutPlanTests() {
-    }
 
     @GameTest(template = PLATFORM)
     public static void piesAreCutInQuarters(GameTestHelper helper) {

@@ -1,10 +1,11 @@
 package dev.adamko10.secondcourse.gametest;
 
-import com.chefmooon.ubesdelight.common.block.entity.neoforge.BakingMatBlockEntityImpl;
+import com.chefmooon.ubesdelight.common.block.entity.fabric.BakingMatBlockEntityImpl;
 import dev.adamko10.secondcourse.mat.MatRecipes;
 import dev.adamko10.secondcourse.mat.MatStation;
 import java.util.ArrayList;
 import java.util.List;
+import net.fabricmc.fabric.api.entity.FakePlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -15,7 +16,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
-import net.neoforged.neoforge.common.util.FakePlayer;
 
 /** A mat with players at it. Apart from {@link MatTests}, because it names classes of Ube's Delight, which may be missing. */
 final class MatTable {

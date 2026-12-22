@@ -1,9 +1,9 @@
 package dev.adamko10.secondcourse.mat;
 
 import com.chefmooon.ubesdelight.common.block.BakingMatBlock;
-import com.chefmooon.ubesdelight.common.block.entity.neoforge.BakingMatBlockEntityImpl;
-import com.chefmooon.ubesdelight.common.crafting.neoforge.BakingMatRecipeImpl;
-import com.chefmooon.ubesdelight.common.registry.neoforge.UbesDelightRecipeTypesImpl;
+import com.chefmooon.ubesdelight.common.block.entity.fabric.BakingMatBlockEntityImpl;
+import com.chefmooon.ubesdelight.common.crafting.fabric.BakingMatRecipeImpl;
+import com.chefmooon.ubesdelight.common.registry.fabric.UbesDelightRecipeTypesImpl;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -11,7 +11,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.items.wrapper.RecipeWrapper;
+import vectorwing.farmersdelight.refabricated.inventory.RecipeWrapper;
 
 /** What can be rolled, read from the recipe manager each time, so data packs and other mods count too. */
 public final class MatRecipes {

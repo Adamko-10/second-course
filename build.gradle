@@ -1,6 +1,7 @@
 plugins {
     id 'java'
-    id 'net.neoforged.moddev' version '2.0.150'
+    // This Loom reads the class tweaker of Farmer's Delight Refabricated; the 1.14 line of the other Delight mods does not.
+    id 'net.fabricmc.fabric-loom-remap' version '1.17.21'
 }
 
 group = 'dev.adamko10'
@@ -12,76 +13,63 @@ repositories {
         url = 'https://cursemaven.com'
         content { includeGroup 'curse.maven' }
     }
+    maven {
+        url = 'https://maven.terraformersmc.com/releases/'
+        content { includeGroup 'com.terraformersmc' }
+    }
 }
 
 sourceSets {
-    // The automatic server tests: compiled against the mod, never part of the released jar.
+    // The automatic server tests: compiled against the mod, a mod of their own, never part of the released jar.
     gametest {
-        compileClasspath += main.output
+        compileClasspath += main.compileClasspath + main.output
     }
     // A scripted client that plays every station and takes pictures; never part of the released jar either.
     shots {
-        compileClasspath += main.output
+        compileClasspath += main.compileClasspath + main.output
     }
 }
+
 configurations {
-    gametestImplementation.extendsFrom implementation
-    shotsImplementation.extendsFrom implementation
+    // The released jars of the other mods, as players have them, for the test server and the picture client.
+    playedMods { transitive = false }
+    testedMods { transitive = false }
 }
 
-neoForge {
-    version = project.neoforge_version
-    addModdingDependenciesTo sourceSets.gametest
-    addModdingDependenciesTo sourceSets.shots
-
-    mods {
-        second_course { sourceSet sourceSets.main }
-        // The same mod with the tests added; only the test server loads it.
-        second_course_tests {
-            sourceSet sourceSets.main
-            sourceSet sourceSets.gametest
-        }
-        second_course_shots {
-            sourceSet sourceSets.main
-            sourceSet sourceSets.shots
-        }
-    }
-    runs {
-        client {
-            client()
-            loadedMods = [mods.second_course]
-        }
-        server {
-            server()
-            programArgument '--nogui'
-            loadedMods = [mods.second_course]
-        }
-        gameTestServer {
-            type = 'gameTestServer'
-            systemProperty 'neoforge.enabledGameTestNamespaces', 'second_course'
-            gameDirectory = file('run/gametest')
-            loadedMods = [mods.second_course_tests]
-        }
-        shots {
-            client()
-            gameDirectory = file('run/shots')
-            jvmArgument '-Xmx2G'
-            programArguments.addAll '--width', '1280', '--height', '720'
-            loadedMods = [mods.second_course_shots]
-        }
-    }
-}
+// Optional for players: -PwithoutUbes runs the game without it, to see that nothing of ours needs it.
+def ubesDelight = "curse.maven:ubes-delight-903894:${ubes_delight_file}"
+def required = [
+        "curse.maven:diegesis-1790227:${diegesis_file}",
+        "curse.maven:hands-on-delight-1790221:${handson_delight_file}",
+        "curse.maven:farmers-delight-refabricated-993166:${farmers_delight_file}"
+]
 
 dependencies {
-    implementation "curse.maven:diegesis-1790227:${diegesis_file}"
-    implementation "curse.maven:hands-on-delight-1790221:${handson_delight_file}"
-    implementation "curse.maven:farmers-delight-398521:${farmers_delight_file}"
-    // Optional for players: -PwithoutUbes runs the game without it, to see that nothing of ours needs it.
-    def ubesDelight = "curse.maven:ubes-delight-903894:${ubes_delight_file}"
-    compileOnly ubesDelight
-    gametestCompileOnly ubesDelight
-    shotsCompileOnly ubesDelight
-    if (!providers.gradleProperty('withoutUbes').isPresent()) runtimeOnly ubesDelight
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+    required.each { modCompileOnly it }
+    modCompileOnly ubesDelight
+    // Opens our settings from its list of mods; players don't need it.
+    modCompileOnly("com.terraformersmc:modmenu:${mod_menu_version}") { transitive = false }
+
+    // Not inside the fabric-api jar: the module that runs the tests.
+    def testApi = fabricApi.module('fabric-gametest-api-v1', fabric_api_version)
+    modCompileOnly testApi
+    testedMods testApi
+
+    required.each { playedMods it }
+    playedMods "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+    if (!providers.gradleProperty('withoutUbes').isPresent()) playedMods ubesDelight
+}
+
+loom {
+    mods {
+        second_course { sourceSet sourceSets.main }
+        second_course_tests { sourceSet sourceSets.gametest }
+        second_course_shots { sourceSet sourceSets.shots }
+    }
 }
 
 tasks.withType(JavaCompile).configureEach {
@@ -89,31 +77,77 @@ tasks.withType(JavaCompile).configureEach {
 }
 
 tasks.named('processResources') {
-    def modVersion = project.mod_version
-    inputs.property('modVersion', modVersion)
-    filesMatching('META-INF/neoforge.mods.toml') {
-        expand(modVersion: modVersion)
+    def versions = [
+            modVersion      : mod_version,
+            minecraftVersion: minecraft_version,
+            loaderVersion   : fabric_loader_min_version,
+            fabricApiVersion: fabric_api_min_version
+    ]
+    inputs.properties versions
+    filesMatching('fabric.mod.json') {
+        expand versions
     }
 }
 
 tasks.named('jar') {
-    archiveFileName = "second-course-neoforge-${minecraft_version}-${mod_version}.jar"
     from('LICENSE') { rename { "${it}_second_course" } }
 }
 
-// A server that dies while loading still ends with code 0, so Gradle alone would call that a passed test run.
-tasks.named('runGameTestServer') {
+tasks.named('remapJar') {
+    archiveFileName = "second-course-fabric-${minecraft_version}-${mod_version}.jar"
+}
+
+// The tests and the picture script as small mods beside the released jar. They play in the names players' games use, not in a
+// development run: Farmer's Delight Refabricated for 1.21.1 does not load in one.
+def helperMod = { String name ->
+    def plain = tasks.register("${name}Jar", Jar) {
+        from sourceSets[name].output
+        archiveClassifier = "${name}-dev"
+        destinationDirectory = layout.buildDirectory.dir('helpers')
+    }
+    return tasks.register("remap${name.capitalize()}Jar", net.fabricmc.loom.task.RemapJarTask) {
+        inputFile = plain.flatMap { it.archiveFile }
+        classpath.from(sourceSets[name].compileClasspath)
+        archiveClassifier = name
+        destinationDirectory = layout.buildDirectory.dir('helpers')
+        addNestedDependencies = false
+    }
+}
+def testsJar = helperMod('gametest')
+def shotsJar = helperMod('shots')
+
+// A server that dies while loading may still end with code 0, so its log has to say that the tests passed. Hands-On Delight has its own
+// tests in its jar and they run too, so ours are counted in the report, by the room they all play in.
+tasks.register('runGameTestServer', net.fabricmc.loom.task.prod.ServerProductionRunTask) {
+    mods.from(tasks.named('remapJar'), testsJar, configurations.playedMods, configurations.testedMods)
+    installerVersion = '1.1.0'
+    jvmArgs.add('-Dfabric-api.gametest')
+    runDir = file('run/gametest')
     def serverLog = file('run/gametest/logs/latest.log')
-    doFirst { serverLog.delete() }
+    def report = file('run/gametest/report.xml')
+    jvmArgs.add("-Dfabric-api.gametest.report-file=${report.absolutePath}".toString())
+    def eula = file('run/gametest/eula.txt')
+    doFirst {
+        serverLog.delete()
+        report.delete()
+        eula.parentFile.mkdirs()
+        eula.text = 'eula=true\n'
+    }
     doLast {
         def passed = serverLog.exists() ? serverLog.text.find(/All \d+ required tests passed/) : null
         if (passed == null) throw new GradleException("The server tests did not pass or never ran: see ${serverLog}")
-        println passed
+        def ours = report.text.count('classname="second_course:platform"')
+        if (ours == 0) throw new GradleException("None of our tests ran: see ${report}")
+        println "${passed}, ${ours} of them ours"
     }
 }
 
 // The picture client opens a real window, so it only starts when no game is being played and enough memory is free.
-tasks.named('runShots') {
+tasks.register('runShots', net.fabricmc.loom.task.prod.ClientProductionRunTask) {
+    mods.from(tasks.named('remapJar'), shotsJar, configurations.playedMods)
+    runDir = file('run/shots')
+    jvmArgs.add('-Xmx2G')
+    programArgs.addAll('--width', '1280', '--height', '720', '--username', 'Dev')
     doFirst {
         def games = new ProcessBuilder('tasklist', '/FI', 'IMAGENAME eq javaw.exe').start().text
         if (games.contains('javaw.exe')) throw new GradleException('A game is running: no pictures now')

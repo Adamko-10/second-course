@@ -1,7 +1,7 @@
 package dev.adamko10.secondcourse.mat;
 
-import com.chefmooon.ubesdelight.common.block.entity.neoforge.BakingMatBlockEntityImpl;
-import com.chefmooon.ubesdelight.common.crafting.neoforge.BakingMatRecipeImpl;
+import com.chefmooon.ubesdelight.common.block.entity.fabric.BakingMatBlockEntityImpl;
+import com.chefmooon.ubesdelight.common.crafting.fabric.BakingMatRecipeImpl;
 import com.chefmooon.ubesdelight.common.registry.UbesDelightSounds;
 import com.pockyl.diegesis.api.state.SlotRef;
 import com.pockyl.diegesis.api.station.StationContext;

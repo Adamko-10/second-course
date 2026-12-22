@@ -1,18 +1,20 @@
 package dev.adamko10.secondcourse.client.slice;
 
-import com.chefmooon.ubesdelight.common.block.entity.neoforge.BakingMatBlockEntityImpl;
+import com.chefmooon.ubesdelight.common.block.entity.fabric.BakingMatBlockEntityImpl;
 import com.mojang.logging.LogUtils;
 import com.pockyl.diegesis.impl.client.focus.FocusScreen;
 import com.pockyl.diegesis.impl.client.focus.Projector;
-import dev.adamko10.secondcourse.SecondCourse;
 import dev.adamko10.secondcourse.SecondCourseConfig;
 import dev.adamko10.secondcourse.mat.MatRecipes;
 import dev.adamko10.secondcourse.slice.Pastry;
 import java.io.File;
 import java.util.List;
 import java.util.function.Consumer;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -36,11 +38,6 @@ import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.ScreenEvent;
-import net.neoforged.neoforge.common.ModConfigSpec;
 import org.joml.Vector2f;
 import org.joml.Vector3f;
 import org.slf4j.Logger;
@@ -49,8 +46,7 @@ import org.slf4j.Logger;
  * Plays every station once in a flat world and saves pictures, so that somebody can look at them. A development tool: it uses the
  * two switches Diegesis keeps for its own test driver, and it lives in this package to ask {@link CutPlan} where the cuts are.
  */
-@EventBusSubscriber(modid = SecondCourse.MOD_ID, value = Dist.CLIENT)
-public final class PictureScript {
+public final class PictureScript implements ClientModInitializer {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final int TABLE_Y = -60;
     private static final int LONGEST_RUN_SECONDS = 300;
@@ -60,9 +56,13 @@ public final class PictureScript {
     private final Minecraft minecraft = Minecraft.getInstance();
     private int shots;
 
-    @SubscribeEvent
-    public static void onTitle(ScreenEvent.Opening event) {
-        if (started || !(event.getNewScreen() instanceof TitleScreen)) {
+    @Override
+    public void onInitializeClient() {
+        ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> onTitle(screen));
+    }
+
+    private static void onTitle(Screen screen) {
+        if (started || !(screen instanceof TitleScreen)) {
             return;
         }
         started = true;
@@ -139,15 +139,12 @@ public final class PictureScript {
     }
 
     /** With the station off, a click with a bowl must serve as the block itself does. */
-    private void switchedOff() throws ReflectiveOperationException {
-        var field = SecondCourseConfig.class.getDeclaredField("FEAST");
-        field.setAccessible(true);
-        var feast = (ModConfigSpec.BooleanValue) field.get(null);
-        feast.set(false);
+    private void switchedOff() {
+        SecondCourseConfig.use(new SecondCourseConfig.Switches(true, false, true));
         BlockPos pos = place(0, "farmersdelight:roast_chicken_block", new ItemStack(Items.BOWL, 6));
         open(pos);
         report("switched off", pos);
-        feast.set(true);
+        SecondCourseConfig.use(SecondCourseConfig.Switches.ALL_ON);
     }
 
     private void rolls() {

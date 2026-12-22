@@ -1,20 +1,13 @@
 package dev.adamko10.secondcourse.gametest;
 
-import dev.adamko10.secondcourse.SecondCourse;
 import dev.adamko10.secondcourse.client.mat.RollGesture;
+import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /** Which ways of the hand count as rolls. The gesture is plain arithmetic, so the server can test it. */
-@GameTestHolder(SecondCourse.MOD_ID)
-@PrefixGameTestTemplate(false)
-public final class RollGestureTests {
+public final class RollGestureTests implements FabricGameTest {
     private static final float STEP = 0.25F;
-
-    private RollGestureTests() {
-    }
 
     /** Moves in small steps, as a mouse does, through all {@code points}, and counts the rolls. */
     private static int rolls(float... points) {

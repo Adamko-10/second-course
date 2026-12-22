@@ -1,0 +1,9 @@
+{
+  "required": true,
+  "package": "dev.adamko10.secondcourse.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": ["CakeClickMixin", "ItemDropMixin"],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

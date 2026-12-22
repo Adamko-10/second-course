@@ -3,29 +3,23 @@ package dev.adamko10.secondcourse.gametest;
 import dev.adamko10.secondcourse.SecondCourse;
 import java.util.List;
 import java.util.function.Consumer;
+import net.fabricmc.fabric.api.entity.FakePlayer;
+import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
-import net.neoforged.neoforge.common.util.FakePlayer;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /** The baking mat: the right things come out, and nothing is ever made twice or lost. Without Ube's Delight every test passes at once. */
-@GameTestHolder(SecondCourse.MOD_ID)
-@PrefixGameTestTemplate(false)
-public final class MatTests {
+public final class MatTests implements FabricGameTest {
     /** Longer than the station makes a player wait between two rolls. */
     private static final int NEXT_ROLL = 7;
     /** Longer than a finished thing is shown before it goes to the player. */
     private static final int HANDED_OVER = 20;
     private static final String POLVORONE = "ubesdelight:polvorone";
     private static final String RAW_POLVORONE = "ubesdelight:raw_polvorone";
-
-    private MatTests() {
-    }
 
     private static void withUbes(GameTestHelper helper, Consumer<GameTestHelper> test) {
         if (SecondCourse.hasUbesDelight()) {

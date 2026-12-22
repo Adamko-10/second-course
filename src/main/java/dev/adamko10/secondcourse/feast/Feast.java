@@ -37,7 +37,7 @@ public record Feast(BlockState state, int servings, int most, ItemStack portion,
             int servings = state.getValue(property);
             // Some feasts look the next portion up by the number left and have none for 0.
             ItemStack portion = servings > 0 ? block.getServingItem(state) : ItemStack.EMPTY;
-            ItemStack container = portion.hasCraftingRemainingItem() ? portion.getCraftingRemainingItem() : ItemStack.EMPTY;
+            ItemStack container = portion.getRecipeRemainder();
             return Optional.of(new Feast(state, servings, block.getMaxServings(), portion, container));
         } catch (RuntimeException e) {
             if (leaveAlone(state.getBlock())) {

@@ -268,7 +268,7 @@ public final class SliceBehavior implements StationBehavior {
         }
         rasp = 0;
         float pitch = 1.3F + view.level().random.nextFloat() * 0.3F;
-        view.playSound(shown.state().getSoundType(view.level(), view.pos(), null).getHitSound(), SliceStation.NODE_DISH, 0.35F, pitch);
+        view.playSound(shown.state().getSoundType().getHitSound(), SliceStation.NODE_DISH, 0.35F, pitch);
         view.spawnParticles(DiegesisParticles.DUST, knife.position(), CRUMB_SPEED, CRUMB_SPREAD, CRUMBS, CRUMB_COLOR);
     }
 

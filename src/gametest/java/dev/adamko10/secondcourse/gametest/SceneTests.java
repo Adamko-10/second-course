@@ -12,22 +12,16 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.Reader;
 import java.nio.charset.StandardCharsets;
+import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
  * The scene files read as the client reads them. One mistake in a file and its station shows nothing, with only a line in the log, so
  * this finds it without starting a client. It needs Diegesis's own reader of node templates, which is not in its public API.
  */
-@GameTestHolder(SecondCourse.MOD_ID)
-@PrefixGameTestTemplate(false)
-public final class SceneTests {
+public final class SceneTests implements FabricGameTest {
     private static final String FOLDER = "/assets/second_course/diegesis/scenes/";
-
-    private SceneTests() {
-    }
 
     @GameTest(template = FoundationTests.PLATFORM)
     public static void feastSceneIsRead(GameTestHelper helper) throws IOException {

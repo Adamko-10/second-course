@@ -4,25 +4,19 @@ import com.pockyl.diegesis.api.Diegesis;
 import dev.adamko10.secondcourse.SecondCourse;
 import dev.adamko10.secondcourse.feast.FeastStation;
 import dev.adamko10.secondcourse.slice.SliceStation;
+import net.fabricmc.fabric.api.entity.FakePlayer;
+import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
-import net.neoforged.neoforge.common.util.FakePlayer;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /** The mod loads next to the real mods, and a test player can work at a station. */
-@GameTestHolder(SecondCourse.MOD_ID)
-@PrefixGameTestTemplate(false)
-public final class FoundationTests {
+public final class FoundationTests implements FabricGameTest {
     /** A 9 x 6 x 9 room: a floor of smooth stone at y 0, air above. */
-    static final String PLATFORM = "platform";
+    static final String PLATFORM = "second_course:platform";
     private static final BlockPos TABLE = new BlockPos(4, 1, 4);
-
-    private FoundationTests() {
-    }
 
     @GameTest(template = PLATFORM)
     public static void stationsAreRegistered(GameTestHelper helper) {

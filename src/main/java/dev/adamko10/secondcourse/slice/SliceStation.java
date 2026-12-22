@@ -9,9 +9,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.bus.api.EventPriority;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
 /** A pie or cake: its slices are cut by hand. */
 public final class SliceStation {
@@ -45,9 +42,6 @@ public final class SliceStation {
 
     public static void register() {
         Diegesis.register(TYPE);
-        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, DropCatcher::onEntityJoin);
-        NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, CakeClicks::hide);
-        NeoForge.EVENT_BUS.addListener(EventPriority.NORMAL, true, PlayerInteractEvent.RightClickBlock.class, CakeClicks::giveBack);
     }
 
     /**

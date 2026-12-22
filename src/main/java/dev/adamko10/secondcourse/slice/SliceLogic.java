@@ -5,11 +5,13 @@ import com.pockyl.diegesis.api.station.StationLogic;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -17,8 +19,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.CommonHooks;
-import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
 /**
  * The server's part: a cut is the use of a knife on the block, exactly as a normal click would do it. The block changes itself and
@@ -67,14 +67,14 @@ public final class SliceLogic implements StationLogic {
 
     private static void useKnife(Level level, BlockPos pos, Player player) {
         BlockHitResult hit = topOf(level, pos);
-        if (clickGoesOn(pos, player, hit)) {
+        if (clickGoesOn(level, player, hit)) {
             level.getBlockState(pos).useItemOn(player.getMainHandItem(), level, player, InteractionHand.MAIN_HAND, hit);
         }
     }
 
     private static void useEmptyHand(Level level, BlockPos pos, Player player) {
         BlockHitResult hit = topOf(level, pos);
-        if (clickGoesOn(pos, player, hit)) {
+        if (clickGoesOn(level, player, hit)) {
             level.getBlockState(pos).useWithoutItem(level, player, hit);
         }
     }
@@ -83,9 +83,8 @@ public final class SliceLogic implements StationLogic {
      * The first step of any normal click: every mod hears of it. One that protects the place refuses here, and Farmer's Delight
      * cuts the vanilla cake here. False when nothing is left for the block itself to do.
      */
-    private static boolean clickGoesOn(BlockPos pos, Player player, BlockHitResult hit) {
-        PlayerInteractEvent.RightClickBlock event = CommonHooks.onRightClickBlock(player, InteractionHand.MAIN_HAND, pos, hit);
-        return !event.isCanceled() && !event.getUseBlock().isFalse();
+    private static boolean clickGoesOn(Level level, Player player, BlockHitResult hit) {
+        return UseBlockCallback.EVENT.invoker().interact(player, level, InteractionHand.MAIN_HAND, hit) == InteractionResult.PASS;
     }
 
     /** A click on the middle of the block's top face. */

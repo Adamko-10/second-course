@@ -1,11 +1,12 @@
 package dev.adamko10.secondcourse.gametest;
 
 import com.pockyl.diegesis.api.Diegesis;
-import dev.adamko10.secondcourse.SecondCourse;
 import dev.adamko10.secondcourse.feast.Feast;
 import dev.adamko10.secondcourse.feast.FeastServing;
 import dev.adamko10.secondcourse.feast.FeastStation;
 import java.util.List;
+import net.fabricmc.fabric.api.entity.FakePlayer;
+import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
@@ -23,23 +24,15 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
-import net.neoforged.neoforge.common.util.FakePlayer;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import vectorwing.farmersdelight.common.block.FeastBlock;
 import vectorwing.farmersdelight.common.block.RiceRollMedleyBlock;
 
 /** Feasts served by hand: the right things for the right containers, and never one item more or less than at the block itself. */
-@GameTestHolder(SecondCourse.MOD_ID)
-@PrefixGameTestTemplate(false)
-public final class FeastTests {
+public final class FeastTests implements FabricGameTest {
     private static final BlockPos TABLE = new BlockPos(4, 1, 4);
     private static final String CHICKEN = "roast_chicken";
     /** How far from the dish what falls to the ground still counts, blocks. */
     private static final double AROUND = 4;
-
-    private FeastTests() {
-    }
 
     // The setting
 

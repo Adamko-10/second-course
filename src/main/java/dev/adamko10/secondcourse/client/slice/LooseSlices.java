@@ -8,7 +8,6 @@ import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.neoforged.neoforge.client.model.data.ModelData;
 import org.joml.Vector3f;
 
 /** Slices that have just been cut: each slides out of the dish and is gone; Diegesis shows the item flying to the inventory. */
@@ -73,8 +72,7 @@ final class LooseSlices {
     private static void paint(CutPlan plan, PoseStack pose, MultiBufferSource buffers, int light) {
         pose.pushPose();
         pose.mulPose(plan.pose());
-        Minecraft.getInstance().getBlockRenderer().renderSingleBlock(plan.single(), pose, buffers, light, OverlayTexture.NO_OVERLAY,
-                ModelData.EMPTY, null);
+        Minecraft.getInstance().getBlockRenderer().renderSingleBlock(plan.single(), pose, buffers, light, OverlayTexture.NO_OVERLAY);
         pose.popPose();
     }
 }

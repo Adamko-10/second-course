@@ -1,7 +1,7 @@
 package dev.adamko10.secondcourse.client.mat;
 
-import com.chefmooon.ubesdelight.common.block.entity.neoforge.BakingMatBlockEntityImpl;
-import com.chefmooon.ubesdelight.common.crafting.neoforge.BakingMatRecipeImpl;
+import com.chefmooon.ubesdelight.common.block.entity.fabric.BakingMatBlockEntityImpl;
+import com.chefmooon.ubesdelight.common.crafting.fabric.BakingMatRecipeImpl;
 import com.pockyl.diegesis.api.client.DiegesisParticles;
 import com.pockyl.diegesis.api.client.StationBehavior;
 import com.pockyl.diegesis.api.client.StationView;
