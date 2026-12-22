@@ -4,8 +4,6 @@ import dev.adamko10.secondcourse.SecondCourse;
 import java.util.List;
 import java.util.function.Consumer;
 import net.fabricmc.fabric.api.entity.FakePlayer;
-import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
-import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -13,7 +11,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 
 /** The baking mat: the right things come out, and nothing is ever made twice or lost. Without Ube's Delight every test passes at once. */
-public final class MatTests implements FabricGameTest {
+public final class MatTests {
     /** Longer than the station makes a player wait between two rolls. */
     private static final int NEXT_ROLL = 7;
     /** Longer than a finished thing is shown before it goes to the player. */
@@ -38,13 +36,13 @@ public final class MatTests implements FabricGameTest {
     }
 
     private static void fillWithStones(FakePlayer cook, int from) {
-        for (int slot = from; slot < cook.getInventory().items.size(); slot++) {
+        for (int slot = from; slot < cook.getInventory().getNonEquipmentItems().size(); slot++) {
             cook.getInventory().setItem(slot, new ItemStack(Items.COBBLESTONE, 64));
         }
     }
 
-    @GameTest(template = FoundationTests.PLATFORM)
-    public static void matOpensForTheRightHands(GameTestHelper outer) {
+    @GameTest
+    public void matOpensForTheRightHands(GameTestHelper outer) {
         withUbes(outer, helper -> {
             MatTable table = new MatTable(helper);
             FakePlayer player = table.passerBy();
@@ -62,19 +60,22 @@ public final class MatTests implements FabricGameTest {
         });
     }
 
-    @GameTest(template = FoundationTests.PLATFORM)
-    public static void matKnowsEveryRecipe(GameTestHelper outer) {
+    @GameTest
+    public void matKnowsEveryRecipe(GameTestHelper outer) {
         withUbes(outer, helper -> {
             MatTable table = new MatTable(helper);
             helper.assertTrue(table.recipes() >= 20, "Only " + table.recipes() + " recipes were read");
             List<String> wrong = table.recipesNotFound();
             helper.assertTrue(wrong.isEmpty(), "Not found: " + wrong);
+            helper.assertTrue(table.recipesReachTheClient(), "The clients are not sent the recipes of the mat");
+            List<String> spoilt = table.recipesSpoiltOnTheWay();
+            helper.assertTrue(spoilt.isEmpty(), "Changed on the way to the client: " + spoilt);
             helper.succeed();
         });
     }
 
-    @GameTest(template = FoundationTests.PLATFORM)
-    public static void matBreadTakesOneRoll(GameTestHelper outer) {
+    @GameTest
+    public void matBreadTakesOneRoll(GameTestHelper outer) {
         withUbes(outer, helper -> {
             MatTable table = new MatTable(helper);
             FakePlayer cook = table.cook(new ItemStack(Items.WHEAT, 5), MatTable.pin());
@@ -96,8 +97,8 @@ public final class MatTests implements FabricGameTest {
         });
     }
 
-    @GameTest(template = FoundationTests.PLATFORM)
-    public static void matDoughGoesThroughItsStages(GameTestHelper outer) {
+    @GameTest
+    public void matDoughGoesThroughItsStages(GameTestHelper outer) {
         withUbes(outer, helper -> {
             MatTable table = new MatTable(helper);
             FakePlayer cook = table.cook(of(RAW_POLVORONE, 4), MatTable.pin());
@@ -125,8 +126,8 @@ public final class MatTests implements FabricGameTest {
         });
     }
 
-    @GameTest(template = FoundationTests.PLATFORM)
-    public static void matDropsRollsThatAreTooFast(GameTestHelper outer) {
+    @GameTest
+    public void matDropsRollsThatAreTooFast(GameTestHelper outer) {
         withUbes(outer, helper -> {
             MatTable table = new MatTable(helper);
             FakePlayer cook = table.cook(of(RAW_POLVORONE, 4), MatTable.pin());
@@ -142,8 +143,8 @@ public final class MatTests implements FabricGameTest {
         });
     }
 
-    @GameTest(template = FoundationTests.PLATFORM)
-    public static void matNeedsARollingPin(GameTestHelper outer) {
+    @GameTest
+    public void matNeedsARollingPin(GameTestHelper outer) {
         withUbes(outer, helper -> {
             MatTable table = new MatTable(helper);
             FakePlayer cook = table.cook(new ItemStack(Items.WHEAT, 3), of("farmersdelight:iron_knife", 1), new ItemStack(Items.STICK));
@@ -157,8 +158,8 @@ public final class MatTests implements FabricGameTest {
         });
     }
 
-    @GameTest(template = FoundationTests.PLATFORM)
-    public static void matTakesOnlyWhatItHasRecipesFor(GameTestHelper outer) {
+    @GameTest
+    public void matTakesOnlyWhatItHasRecipesFor(GameTestHelper outer) {
         withUbes(outer, helper -> {
             MatTable table = new MatTable(helper);
             FakePlayer cook = table.cook(new ItemStack(Items.COBBLESTONE, 3), new ItemStack(Items.WHEAT, 12));
@@ -182,8 +183,8 @@ public final class MatTests implements FabricGameTest {
         });
     }
 
-    @GameTest(template = FoundationTests.PLATFORM)
-    public static void matTakesFromTheCursorAndGivesBack(GameTestHelper outer) {
+    @GameTest
+    public void matTakesFromTheCursorAndGivesBack(GameTestHelper outer) {
         withUbes(outer, helper -> {
             MatTable table = new MatTable(helper);
             FakePlayer cook = table.cook();
@@ -203,8 +204,8 @@ public final class MatTests implements FabricGameTest {
         });
     }
 
-    @GameTest(template = FoundationTests.PLATFORM)
-    public static void matWithAGapStillGivesBack(GameTestHelper outer) {
+    @GameTest
+    public void matWithAGapStillGivesBack(GameTestHelper outer) {
         withUbes(outer, helper -> {
             MatTable table = new MatTable(helper);
             FakePlayer cook = table.cook(new ItemStack(Items.WHEAT, 3));
@@ -219,8 +220,8 @@ public final class MatTests implements FabricGameTest {
         });
     }
 
-    @GameTest(template = FoundationTests.PLATFORM)
-    public static void matLosesNothingWithAFullInventory(GameTestHelper outer) {
+    @GameTest
+    public void matLosesNothingWithAFullInventory(GameTestHelper outer) {
         withUbes(outer, helper -> {
             MatTable table = new MatTable(helper);
             FakePlayer cook = table.cook(new ItemStack(Items.WHEAT, 4), MatTable.pin());
@@ -243,8 +244,8 @@ public final class MatTests implements FabricGameTest {
         });
     }
 
-    @GameTest(template = FoundationTests.PLATFORM)
-    public static void matGivesTheBucketBack(GameTestHelper outer) {
+    @GameTest
+    public void matGivesTheBucketBack(GameTestHelper outer) {
         withUbes(outer, helper -> {
             MatTable table = new MatTable(helper);
             FakePlayer cook = table.cook(new ItemStack(Items.WATER_BUCKET), new ItemStack(Items.WHEAT, 3), MatTable.pin());
@@ -264,8 +265,8 @@ public final class MatTests implements FabricGameTest {
         });
     }
 
-    @GameTest(template = FoundationTests.PLATFORM)
-    public static void matSharedByTwoPlayers(GameTestHelper outer) {
+    @GameTest
+    public void matSharedByTwoPlayers(GameTestHelper outer) {
         withUbes(outer, helper -> {
             MatTable table = new MatTable(helper);
             FakePlayer first = table.cook(new ItemStack(Items.WHEAT, 2), MatTable.pin());
@@ -293,8 +294,8 @@ public final class MatTests implements FabricGameTest {
         });
     }
 
-    @GameTest(template = FoundationTests.PLATFORM)
-    public static void matCreativePlayerKeepsTheirThings(GameTestHelper outer) {
+    @GameTest
+    public void matCreativePlayerKeepsTheirThings(GameTestHelper outer) {
         withUbes(outer, helper -> {
             MatTable table = new MatTable(helper);
             FakePlayer cook = table.cook(new ItemStack(Items.WHEAT, 3), MatTable.pin());
@@ -320,8 +321,8 @@ public final class MatTests implements FabricGameTest {
         });
     }
 
-    @GameTest(template = FoundationTests.PLATFORM)
-    public static void matBookLaysARecipeOrNothing(GameTestHelper outer) {
+    @GameTest
+    public void matBookLaysARecipeOrNothing(GameTestHelper outer) {
         withUbes(outer, helper -> {
             MatTable table = new MatTable(helper);
             FakePlayer cook = table.cook(new ItemStack(Items.WHEAT, 4), new ItemStack(Items.EGG, 1));
@@ -339,8 +340,8 @@ public final class MatTests implements FabricGameTest {
         });
     }
 
-    @GameTest(template = FoundationTests.PLATFORM)
-    public static void matPinBreaksAfterItsLastRoll(GameTestHelper outer) {
+    @GameTest
+    public void matPinBreaksAfterItsLastRoll(GameTestHelper outer) {
         withUbes(outer, helper -> {
             MatTable table = new MatTable(helper);
             ItemStack pin = MatTable.pin();

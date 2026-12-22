@@ -12,9 +12,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.util.FastColor;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.CakeBlock;
@@ -195,7 +195,7 @@ public final class SliceBehavior implements StationBehavior {
     /** The dashed line breathes a little, to catch the eye. */
     private static int guideTint(float age) {
         float alpha = GUIDE_ALPHA + GUIDE_PULSE * Mth.sin(age * GUIDE_PACE);
-        return FastColor.ARGB32.colorFromFloat(alpha, 1, 1, 1);
+        return ARGB.colorFromFloat(alpha, 1, 1, 1);
     }
 
     private static boolean isOverDish(StationView view) {
@@ -267,7 +267,7 @@ public final class SliceBehavior implements StationBehavior {
             return;
         }
         rasp = 0;
-        float pitch = 1.3F + view.level().random.nextFloat() * 0.3F;
+        float pitch = 1.3F + view.level().getRandom().nextFloat() * 0.3F;
         view.playSound(shown.state().getSoundType().getHitSound(), SliceStation.NODE_DISH, 0.35F, pitch);
         view.spawnParticles(DiegesisParticles.DUST, knife.position(), CRUMB_SPEED, CRUMB_SPREAD, CRUMBS, CRUMB_COLOR);
     }
@@ -357,20 +357,20 @@ public final class SliceBehavior implements StationBehavior {
     }
 
     @Override
-    public void onEffect(StationView view, ResourceLocation effect, String node, CompoundTag data) {
+    public void onEffect(StationView view, Identifier effect, String node, CompoundTag data) {
         boolean eaten = SliceStation.EFFECT_EATEN.equals(effect);
         if (shown == null || !eaten && !SliceStation.EFFECT_CUT.equals(effect)) {
             return;
         }
         // The block may have changed before this arrived or not: the slice is worked out from the state it was cut from.
-        CutPlan cut = CutPlan.of(view, shown.with(data.getInt(SliceStation.GONE)));
+        CutPlan cut = CutPlan.of(view, shown.with(data.getIntOr(SliceStation.GONE, 0)));
         Vector3f above = new Vector3f(cut.middle()).add(0, cut.top() - cut.middle().y, 0);
         view.spawnParticles(DiegesisParticles.DUST, above, CRUMB_SPEED, CRUMB_SPREAD, LAST_CRUMBS, CRUMB_COLOR);
         if (!eaten) {
             loose.add(view, cut);
         } else if (shown.state().getBlock() instanceof CakeBlock) {
             // Pies make their own eating sound; vanilla leaves that to the hand, and here no hand moves.
-            view.playSound(SoundEvents.GENERIC_EAT, SliceStation.NODE_DISH, 0.6F, 1);
+            view.playSound(SoundEvents.GENERIC_EAT.value(), SliceStation.NODE_DISH, 0.6F, 1);
         }
     }
 }

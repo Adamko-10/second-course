@@ -9,7 +9,6 @@ import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Inventory;
@@ -29,7 +28,7 @@ public final class SliceLogic implements StationLogic {
     public void onCustomAction(StationContext station, Player player, String action, CompoundTag data) {
         Optional<Pastry> pastry = Pastry.of(station.blockState());
         // The slice the player saw is gone already: somebody else was faster, or a second click came in late.
-        if (pastry.isEmpty() || !data.contains(SliceStation.GONE, Tag.TAG_INT) || data.getInt(SliceStation.GONE) != pastry.get().gone()) {
+        if (pastry.isEmpty() || data.getIntOr(SliceStation.GONE, -1) != pastry.get().gone()) {
             return;
         }
         boolean done = switch (action) {

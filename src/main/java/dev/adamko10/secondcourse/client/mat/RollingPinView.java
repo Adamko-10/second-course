@@ -4,7 +4,7 @@ import com.pockyl.diegesis.api.client.StationView;
 import com.pockyl.diegesis.api.scene.Visual;
 import dev.adamko10.secondcourse.SecondCourse;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 
@@ -28,12 +28,12 @@ final class RollingPinView {
     private static final float FOLLOW = 24;
     private static final float LIFT = 16;
 
-    private static final ResourceLocation MESH = SecondCourse.id("rolling_pin");
+    private static final Identifier MESH = SecondCourse.id("rolling_pin");
     private static final String UBES_DELIGHT = "ubesdelight";
-    private static final ResourceLocation WOOD = ResourceLocation.fromNamespaceAndPath(UBES_DELIGHT, "item/rolling_pin_wood_3d");
+    private static final Identifier WOOD = Identifier.fromNamespaceAndPath(UBES_DELIGHT, "item/rolling_pin_wood_3d");
 
     private final StationView view;
-    private ResourceLocation texture;
+    private Identifier texture;
     private float y = WAITS_Y;
     private float z = WAITS_Z;
     private float angle;
@@ -50,7 +50,7 @@ final class RollingPinView {
     void show(ItemStack pin) {
         view.node(NODE).ifPresent(node -> {
             node.setVisible(!pin.isEmpty());
-            ResourceLocation wanted = textureOf(pin);
+            Identifier wanted = textureOf(pin);
             if (!pin.isEmpty() && !wanted.equals(texture)) {
                 texture = wanted;
                 node.setVisual(Visual.ofMesh(MESH, wanted));
@@ -59,8 +59,8 @@ final class RollingPinView {
     }
 
     /** Ube's Delight has one sheet for each of its pins, all laid out alike. A pin of another mod is shown as the wooden one. */
-    private static ResourceLocation textureOf(ItemStack pin) {
-        ResourceLocation id = BuiltInRegistries.ITEM.getKey(pin.getItem());
+    private static Identifier textureOf(ItemStack pin) {
+        Identifier id = BuiltInRegistries.ITEM.getKey(pin.getItem());
         return id.getNamespace().equals(UBES_DELIGHT) ? id.withPath("item/" + id.getPath() + "_3d") : WOOD;
     }
 

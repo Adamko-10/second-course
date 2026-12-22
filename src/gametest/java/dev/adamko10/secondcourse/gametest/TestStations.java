@@ -17,11 +17,11 @@ public final class TestStations {
 
     /** Opens the station at {@code pos} (a position in the world), asking every condition a real click would. */
     public static boolean open(ServerPlayer player, BlockPos pos) {
-        return StationManager.get(player.server).openWithoutChannelCheck(player, pos);
+        return StationManager.get(player.level().getServer()).openWithoutChannelCheck(player, pos);
     }
 
     /** Sends a custom action to the station the player works at, through the same checks as a real one. */
     public static void act(ServerPlayer player, BlockPos pos, String action, CompoundTag data) {
-        StationManager.get(player.server).handle(player, new Packets.Action(pos, new StationAction.Custom(action, data)));
+        StationManager.get(player.level().getServer()).handle(player, new Packets.Action(pos, new StationAction.Custom(action, data)));
     }
 }

@@ -11,7 +11,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
@@ -47,8 +47,8 @@ public final class FeastBehavior implements StationBehavior {
         }
         // Whoever comes with a bowl in the hand has it in the hand here too.
         Inventory inventory = player.getInventory();
-        if (view.openedByUse() && carried().isEmpty() && feast.isContainer(inventory.getSelected())) {
-            view.takeFromInventory(inventory.selected);
+        if (view.openedByUse() && carried().isEmpty() && feast.isContainer(inventory.getSelectedItem())) {
+            view.takeFromInventory(inventory.getSelectedSlot());
         }
         showPortionsLeft(view);
     }
@@ -165,14 +165,14 @@ public final class FeastBehavior implements StationBehavior {
     }
 
     @Override
-    public void onEffect(StationView view, ResourceLocation effect, String node, CompoundTag data) {
+    public void onEffect(StationView view, Identifier effect, String node, CompoundTag data) {
         if (effect.equals(FeastStation.EFFECT_OWN_WAY)) {
             // From the next click on, the block's own use is not held back here any more.
             Feast.leaveAlone(view.level().getBlockState(view.pos()).getBlock());
             return;
         }
         LocalPlayer player = Minecraft.getInstance().player;
-        if (feast == null || player == null || data.getInt(FeastStation.PLAYER) != player.getId()) {
+        if (feast == null || player == null || data.getIntOr(FeastStation.PLAYER, -1) != player.getId()) {
             return;
         }
         if (effect.equals(FeastStation.EFFECT_SERVED)) {
@@ -194,7 +194,7 @@ public final class FeastBehavior implements StationBehavior {
         if (feast.isContainer(player.getOffhandItem())) {
             return player.getOffhandItem();
         }
-        return player.getInventory().items.stream().filter(feast::isContainer).findFirst().orElse(ItemStack.EMPTY);
+        return player.getInventory().getNonEquipmentItems().stream().filter(feast::isContainer).findFirst().orElse(ItemStack.EMPTY);
     }
 
     private static ItemStack carried() {

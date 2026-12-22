@@ -5,18 +5,16 @@ import dev.adamko10.secondcourse.SecondCourseConfig.Switches;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 
 /** The file with the switches, which NeoForge reads and writes by itself in the main version. */
-public final class ConfigTests implements FabricGameTest {
+public final class ConfigTests {
     private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("second_course-server.toml");
 
     /** All in one tick, so no other test meets a station that is switched off. */
-    @GameTest(template = FoundationTests.PLATFORM)
-    public static void switchesAreKeptInTheirFile(GameTestHelper helper) throws IOException {
+    @GameTest
+    public void switchesAreKeptInTheirFile(GameTestHelper helper) throws IOException {
         try {
             Switches some = new Switches(true, false, true);
             SecondCourseConfig.save(some);

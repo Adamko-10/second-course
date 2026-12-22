@@ -5,8 +5,10 @@ import net.fabricmc.api.ModInitializer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.LevelAccessor;
@@ -17,23 +19,24 @@ import vectorwing.farmersdelight.common.block.FeastBlock;
 
 /** Stands in for an addon's feast that does not serve the usual way: a stew in a bowl that no bowl gets out. */
 public final class StubbornFeast extends FeastBlock {
-    static Block BLOCK;
+    private static final ResourceKey<Block> KEY = ResourceKey.create(Registries.BLOCK, SecondCourse.id("stubborn_feast"));
+    static final Block BLOCK = new StubbornFeast();
 
     private StubbornFeast() {
-        super(BlockBehaviour.Properties.of(), () -> Items.MUSHROOM_STEW, true);
+        super(BlockBehaviour.Properties.of().setId(KEY), () -> Items.MUSHROOM_STEW, true);
     }
 
-    /** The test mod's entry point. */
+    /** Entry point of the test mod. */
     public static final class Registration implements ModInitializer {
         @Override
         public void onInitialize() {
-            BLOCK = Registry.register(BuiltInRegistries.BLOCK, SecondCourse.id("stubborn_feast"), new StubbornFeast());
+            Registry.register(BuiltInRegistries.BLOCK, KEY, BLOCK);
             ClaimedLand.register();
         }
     }
 
     @Override
-    protected ItemInteractionResult takeServing(LevelAccessor level, BlockPos pos, BlockState state, Player player, InteractionHand hand) {
-        return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+    protected InteractionResult takeServing(LevelAccessor level, BlockPos pos, BlockState state, Player player, InteractionHand hand) {
+        return InteractionResult.TRY_WITH_EMPTY_HAND;
     }
 }

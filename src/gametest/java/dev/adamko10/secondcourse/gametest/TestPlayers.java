@@ -18,7 +18,7 @@ public final class TestPlayers {
         FakePlayer player = FakePlayer.get(helper.getLevel(), new GameProfile(UUID.randomUUID(), "SecondCourseTest"));
         player.setGameMode(GameType.SURVIVAL);
         Vec3 feet = Vec3.atBottomCenterOf(helper.absolutePos(block).north());
-        player.moveTo(feet.x, feet.y, feet.z, 0, 0);
+        player.snapTo(feet.x, feet.y, feet.z, 0, 0);
         return player;
     }
 }

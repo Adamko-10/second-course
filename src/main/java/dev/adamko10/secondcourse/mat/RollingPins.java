@@ -25,7 +25,7 @@ public final class RollingPins {
                 return stack;
             }
         }
-        for (ItemStack stack : player.getInventory().items) {
+        for (ItemStack stack : player.getInventory().getNonEquipmentItems()) {
             if (isPin(stack) && tool.test(stack)) {
                 return stack;
             }

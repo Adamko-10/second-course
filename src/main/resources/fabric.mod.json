@@ -18,15 +18,15 @@
     "fabric-api": ">=${fabricApiVersion}",
     "minecraft": "${minecraftVersion}",
     "java": ">=21",
-    "farmersdelight": ">=1.21.1-3.3.6",
+    "farmersdelight": ">=1.21.11-3.6.16",
     "diegesis": ">=1.0.0-beta.28",
-    "handson_delight": ">=1.10.1"
+    "handson_delight": ">=1.9.0"
   },
   "suggests": {
     "ubesdelight": "*"
   },
   "breaks": {
     "handson_bridges": "*",
-    "ubesdelight": "<0.4.16"
+    "ubesdelight": "<0.4.11"
   }
 }

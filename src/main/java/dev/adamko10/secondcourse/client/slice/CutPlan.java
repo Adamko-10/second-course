@@ -78,7 +78,7 @@ record CutPlan(Pastry pastry, List<Mark> marks, float top, Vector3f middle, Vect
         List<Mark> marks = new ArrayList<>();
         Vec3 outward = Vec3.ZERO;
         for (Direction side : Direction.Plane.HORIZONTAL) {
-            Vec3 normal = Vec3.atLowerCornerOf(side.getNormal());
+            Vec3 normal = Vec3.atLowerCornerOf(side.getUnitVec3i());
             if (!contains(after, sideMiddle(slice, normal).add(normal.scale(PROBE)))) {
                 continue;
             }
@@ -95,8 +95,8 @@ record CutPlan(Pastry pastry, List<Mark> marks, float top, Vector3f middle, Vect
     }
 
     private static Mark mark(SceneFrame frame, VoxelShape before, AABB slice, Direction side) {
-        Vec3 normal = Vec3.atLowerCornerOf(side.getNormal());
-        Vec3 along = Vec3.atLowerCornerOf(side.getClockWise().getNormal());
+        Vec3 normal = Vec3.atLowerCornerOf(side.getUnitVec3i());
+        Vec3 along = Vec3.atLowerCornerOf(side.getClockWise().getUnitVec3i());
         double half = side.getAxis() == Direction.Axis.X ? slice.getZsize() / 2 : slice.getXsize() / 2;
         Vec3 middle = sideMiddle(slice, normal);
         Vec3 from = middle.subtract(along.scale(half));

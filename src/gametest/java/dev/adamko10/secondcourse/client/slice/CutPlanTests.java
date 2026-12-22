@@ -1,11 +1,10 @@
 package dev.adamko10.secondcourse.client.slice;
 
+import dev.adamko10.secondcourse.gametest.GameTest;
 import dev.adamko10.secondcourse.slice.Pastry;
-import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.Blocks;
@@ -16,15 +15,14 @@ import org.joml.Vector3f;
 import vectorwing.farmersdelight.common.block.PieBlock;
 
 /** Where the knife has to go, worked out for every pie, every way it can lie, and every side a cook can stand on. */
-public final class CutPlanTests implements FabricGameTest {
-    private static final String PLATFORM = "second_course:platform";
+public final class CutPlanTests {
     private static final BlockPos TABLE = new BlockPos(4, 1, 4);
     private static final int[] PIE_CUTS = {2, 1, 1, 0};
     private static final float NEAR = 0.05F;
     private static final int SIDES = 4;
 
-    @GameTest(template = PLATFORM)
-    public static void piesAreCutInQuarters(GameTestHelper helper) {
+    @GameTest
+    public void piesAreCutInQuarters(GameTestHelper helper) {
         for (PieBlock pie : BuiltInRegistries.BLOCK.stream().filter(PieBlock.class::isInstance).map(PieBlock.class::cast).toList()) {
             for (Direction facing : Direction.Plane.HORIZONTAL) {
                 for (int gone = 0; gone < pie.getMaxBites(); gone++) {
@@ -45,8 +43,8 @@ public final class CutPlanTests implements FabricGameTest {
         helper.succeed();
     }
 
-    @GameTest(template = PLATFORM)
-    public static void cakesAreCutInStrips(GameTestHelper helper) {
+    @GameTest
+    public void cakesAreCutInStrips(GameTestHelper helper) {
         int total = Pastry.of(Blocks.CAKE.defaultBlockState()).orElseThrow().total();
         for (int gone = 0; gone < total; gone++) {
             for (int side = 0; side < SIDES; side++) {
@@ -62,8 +60,8 @@ public final class CutPlanTests implements FabricGameTest {
     }
 
     /** A knife put down at the other end cuts from there; it does not cut what lies between. */
-    @GameTest(template = PLATFORM)
-    public static void theKnifeDoesNotJump(GameTestHelper helper) {
+    @GameTest
+    public void theKnifeDoesNotJump(GameTestHelper helper) {
         CutPlan plan = plan(helper, Blocks.CAKE.defaultBlockState(), 0, 0);
         CutProgress progress = new CutProgress(plan.marks());
         progress.comeDown(0, 0);

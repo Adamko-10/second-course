@@ -5,7 +5,7 @@ import dev.adamko10.secondcourse.mat.MatStation;
 import dev.adamko10.secondcourse.slice.SliceStation;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /** Entry point of both sides: the config and the three stations. */
 public final class SecondCourse implements ModInitializer {
@@ -27,7 +27,7 @@ public final class SecondCourse implements ModInitializer {
         return FabricLoader.getInstance().isModLoaded(UBES_DELIGHT);
     }
 
-    public static ResourceLocation id(String path) {
-        return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
+    public static Identifier id(String path) {
+        return Identifier.fromNamespaceAndPath(MOD_ID, path);
     }
 }

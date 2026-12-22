@@ -1,12 +1,10 @@
 package dev.adamko10.secondcourse.gametest;
 
 import dev.adamko10.secondcourse.client.mat.RollGesture;
-import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
-import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 
 /** Which ways of the hand count as rolls. The gesture is plain arithmetic, so the server can test it. */
-public final class RollGestureTests implements FabricGameTest {
+public final class RollGestureTests {
     private static final float STEP = 0.25F;
 
     /** Moves in small steps, as a mouse does, through all {@code points}, and counts the rolls. */
@@ -28,8 +26,8 @@ public final class RollGestureTests implements FabricGameTest {
         helper.assertTrue(is == wanted, what + ": wanted " + wanted + " rolls, got " + is);
     }
 
-    @GameTest(template = FoundationTests.PLATFORM)
-    public static void onlyRealStrokesRoll(GameTestHelper helper) {
+    @GameTest
+    public void onlyRealStrokesRoll(GameTestHelper helper) {
         check(helper, rolls(2, 14), 1, "one long stroke away");
         check(helper, rolls(14, 2), 1, "one long stroke back");
         check(helper, rolls(2, 14, 2, 14), 3, "there, back and there again");

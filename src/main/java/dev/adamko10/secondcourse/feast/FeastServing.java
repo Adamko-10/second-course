@@ -3,7 +3,7 @@ package dev.adamko10.secondcourse.feast;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -41,7 +41,7 @@ public final class FeastServing {
         if (feast == null || !feast.hasPortions()) {
             return Outcome.NOTHING_LEFT;
         }
-        int from = feast.needsContainer() ? findContainer(player, feast, source) : player.getInventory().selected;
+        int from = feast.needsContainer() ? findContainer(player, feast, source) : player.getInventory().getSelectedSlot();
         if (from == NOWHERE) {
             return Outcome.NO_CONTAINER;
         }
@@ -51,7 +51,7 @@ public final class FeastServing {
     /** Clears away an empty dish, as a click on it does: it breaks and drops its leftovers. False if there was nothing to clear. */
     static boolean clear(Level level, BlockPos pos, Player player) {
         boolean empty = Feast.read(level.getBlockState(pos)).filter(feast -> !feast.hasPortions()).isPresent();
-        return empty && use(level, pos, player, player.getInventory().selected);
+        return empty && use(level, pos, player, player.getInventory().getSelectedSlot());
     }
 
     static boolean hasRoomFor(Player player, ItemStack portion) {
@@ -68,8 +68,8 @@ public final class FeastServing {
             boolean usable = source >= 0 && source < Inventory.INVENTORY_SIZE && feast.isContainer(inventory.getItem(source));
             return usable ? source : NOWHERE;
         }
-        if (feast.isContainer(inventory.getSelected())) {
-            return inventory.selected;
+        if (feast.isContainer(inventory.getSelectedItem())) {
+            return inventory.getSelectedSlot();
         }
         if (feast.isContainer(inventory.getItem(Inventory.SLOT_OFFHAND))) {
             return Inventory.SLOT_OFFHAND;
@@ -89,12 +89,12 @@ public final class FeastServing {
     private static boolean use(Level level, BlockPos pos, Player player, int from) {
         BlockState before = level.getBlockState(pos);
         BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false);
-        int hand = player.getInventory().selected;
+        int hand = player.getInventory().getSelectedSlot();
         trade(player, hand, from);
         try {
-            ItemInteractionResult result = before.useItemOn(player.getMainHandItem(), level, player, InteractionHand.MAIN_HAND, hit);
+            InteractionResult result = before.useItemOn(player.getMainHandItem(), level, player, InteractionHand.MAIN_HAND, hit);
             // The game's own second step, for a feast that serves there.
-            if (result == ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION) {
+            if (result instanceof InteractionResult.TryEmptyHandInteraction) {
                 before.useWithoutItem(level, player, hit);
             }
         } finally {

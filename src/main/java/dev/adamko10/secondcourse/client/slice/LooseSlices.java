@@ -2,11 +2,10 @@ package dev.adamko10.secondcourse.client.slice;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.pockyl.diegesis.api.client.NodeView;
+import com.pockyl.diegesis.api.client.SceneBuffers;
 import com.pockyl.diegesis.api.client.StationView;
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import org.joml.Vector3f;
 
@@ -69,10 +68,10 @@ final class LooseSlices {
         });
     }
 
-    private static void paint(CutPlan plan, PoseStack pose, MultiBufferSource buffers, int light) {
+    private static void paint(CutPlan plan, PoseStack pose, SceneBuffers buffers, int light) {
         pose.pushPose();
         pose.mulPose(plan.pose());
-        Minecraft.getInstance().getBlockRenderer().renderSingleBlock(plan.single(), pose, buffers, light, OverlayTexture.NO_OVERLAY);
+        buffers.submits().submitBlock(pose, plan.single(), light, OverlayTexture.NO_OVERLAY, 0);
         pose.popPose();
     }
 }

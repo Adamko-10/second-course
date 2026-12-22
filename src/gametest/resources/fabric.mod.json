@@ -6,16 +6,9 @@
   "license": "MIT",
   "environment": "*",
   "entrypoints": {
-    "main": ["dev.adamko10.secondcourse.gametest.StubbornFeast$Registration"],
-    "fabric-gametest": [
-      "dev.adamko10.secondcourse.gametest.FoundationTests",
-      "dev.adamko10.secondcourse.gametest.ConfigTests",
-      "dev.adamko10.secondcourse.gametest.SceneTests",
-      "dev.adamko10.secondcourse.gametest.FeastTests",
-      "dev.adamko10.secondcourse.gametest.SliceTests",
-      "dev.adamko10.secondcourse.gametest.MatTests",
-      "dev.adamko10.secondcourse.gametest.RollGestureTests",
-      "dev.adamko10.secondcourse.client.slice.CutPlanTests"
+    "main": [
+      "dev.adamko10.secondcourse.gametest.StubbornFeast$Registration",
+      "dev.adamko10.secondcourse.gametest.TestFunctions"
     ]
   },
   "depends": {

@@ -7,13 +7,17 @@ import com.chefmooon.ubesdelight.common.registry.fabric.UbesDelightRecipeTypesIm
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.Level;
 import vectorwing.farmersdelight.refabricated.inventory.RecipeWrapper;
 
-/** What can be rolled, read from the recipe manager each time, so data packs and other mods count too. */
+/**
+ * What can be rolled, read from the game's recipes each time, so data packs and other mods count too. Since Minecraft 1.21.2 a client
+ * knows no recipes by itself; those of the mat are sent by Fabric, because {@link MatStation#register} asks for it.
+ */
 public final class MatRecipes {
     /**
      * What the mat is making.
@@ -28,7 +32,16 @@ public final class MatRecipes {
     }
 
     public static List<RecipeHolder<BakingMatRecipeImpl>> all(Level level) {
-        return level.getRecipeManager().getAllRecipesFor(UbesDelightRecipeTypesImpl.BAKING_MAT.get());
+        if (level instanceof ServerLevel server) {
+            return server.recipeAccess().getRecipes().stream().filter(recipe -> recipe.value() instanceof BakingMatRecipeImpl)
+                    .map(MatRecipes::ofTheMat).toList();
+        }
+        return List.copyOf(level.recipeAccess().getSynchronizedRecipes().getAllOfType(UbesDelightRecipeTypesImpl.BAKING_MAT.get()));
+    }
+
+    @SuppressWarnings("unchecked")
+    private static RecipeHolder<BakingMatRecipeImpl> ofTheMat(RecipeHolder<?> recipe) {
+        return (RecipeHolder<BakingMatRecipeImpl>) recipe;
     }
 
     /** Half-rolled dough lies on the mat: the mat then neither takes nor gives anything until it is done. */
@@ -55,10 +68,15 @@ public final class MatRecipes {
         if (isBare(mat)) {
             return Optional.empty();
         }
-        return level.getRecipeManager()
-                .getRecipeFor(UbesDelightRecipeTypesImpl.BAKING_MAT.get(), new RecipeWrapper(mat.getInventory()), level, last)
+        return find(level, new RecipeWrapper(mat.getInventory()), last)
                 .filter(recipe -> !recipe.value().getResultList().isEmpty())
                 .map(recipe -> new Work(recipe, recipe.value().getResultList().getFirst().copy(), rollsLeft(recipe.value(), mat)));
+    }
+
+    private static Optional<RecipeHolder<BakingMatRecipeImpl>> find(Level level, RecipeWrapper lying, RecipeHolder<BakingMatRecipeImpl> last) {
+        var type = UbesDelightRecipeTypesImpl.BAKING_MAT.get();
+        return level instanceof ServerLevel server ? server.recipeAccess().getRecipeFor(type, lying, level, last)
+                : level.recipeAccess().getSynchronizedRecipes().getFirstMatch(type, lying, level, last);
     }
 
     /** The first roll makes the first stage, each further one the next stage, and one more the finished thing. */

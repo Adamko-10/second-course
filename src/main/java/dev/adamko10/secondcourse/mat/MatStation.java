@@ -1,6 +1,7 @@
 package dev.adamko10.secondcourse.mat;
 
 import com.chefmooon.ubesdelight.common.block.entity.fabric.BakingMatBlockEntityImpl;
+import com.chefmooon.ubesdelight.common.registry.fabric.UbesDelightRecipeSerializersImpl;
 import com.pockyl.diegesis.api.Diegesis;
 import com.pockyl.diegesis.api.state.SlotRules;
 import com.pockyl.diegesis.api.state.StationSchema;
@@ -8,9 +9,10 @@ import com.pockyl.diegesis.api.station.StationType;
 import dev.adamko10.secondcourse.SecondCourse;
 import dev.adamko10.secondcourse.SecondCourseConfig;
 import java.util.function.Supplier;
+import net.fabricmc.fabric.api.recipe.v1.sync.RecipeSynchronization;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -22,7 +24,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * asks the mat to do what a click on it would do.
  */
 public final class MatStation {
-    public static final ResourceLocation ID = SecondCourse.id("mat");
+    public static final Identifier ID = SecondCourse.id("mat");
 
     /** A slot that never holds anything: it lets the scene catch a stack that is let go over the mat. */
     public static final String HAND = "hand";
@@ -39,17 +41,17 @@ public final class MatStation {
     public static final String RECIPE = "recipe";
 
     /** The pin went over the mat: {@link #PLAYER} rolled, with the pin {@link #STACK}. */
-    public static final ResourceLocation EFFECT_ROLLED = SecondCourse.id("mat_rolled");
+    public static final Identifier EFFECT_ROLLED = SecondCourse.id("mat_rolled");
     /** The dough is finished: {@link #STACK} came out for {@link #PLAYER}. */
-    public static final ResourceLocation EFFECT_DONE = SecondCourse.id("mat_done");
+    public static final Identifier EFFECT_DONE = SecondCourse.id("mat_done");
     /** Something did not work for {@link #PLAYER}: {@link #WHY} is the end of a lang key. */
-    public static final ResourceLocation EFFECT_REFUSED = SecondCourse.id("mat_refused");
+    public static final Identifier EFFECT_REFUSED = SecondCourse.id("mat_refused");
     public static final String PLAYER = "player";
     public static final String STACK = "stack";
     public static final String WHY = "why";
 
     private static final Supplier<Block> BAKING_MAT =
-            () -> BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath("ubesdelight", "baking_mat_bamboo"));
+            () -> BuiltInRegistries.BLOCK.getValue(Identifier.fromNamespaceAndPath("ubesdelight", "baking_mat_bamboo"));
 
     public static final StationType TYPE = Diegesis.station(ID)
             .block(BAKING_MAT)
@@ -64,6 +66,9 @@ public final class MatStation {
 
     public static void register() {
         Diegesis.register(TYPE);
+        // Since Minecraft 1.21.2 a client is sent no recipes, and here Ube's Delight asks for its own only next to JEI. Without them the
+        // book would be empty and nobody could see what the mat is making.
+        RecipeSynchronization.synchronizeRecipeSerializer(UbesDelightRecipeSerializersImpl.BAKING_MAT.get());
     }
 
     /**

@@ -6,13 +6,11 @@ import dev.adamko10.secondcourse.feast.FeastServing;
 import dev.adamko10.secondcourse.feast.FeastStation;
 import java.util.List;
 import net.fabricmc.fabric.api.entity.FakePlayer;
-import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -28,7 +26,7 @@ import vectorwing.farmersdelight.common.block.FeastBlock;
 import vectorwing.farmersdelight.common.block.RiceRollMedleyBlock;
 
 /** Feasts served by hand: the right things for the right containers, and never one item more or less than at the block itself. */
-public final class FeastTests implements FabricGameTest {
+public final class FeastTests {
     private static final BlockPos TABLE = new BlockPos(4, 1, 4);
     private static final String CHICKEN = "roast_chicken";
     /** How far from the dish what falls to the ground still counts, blocks. */
@@ -37,15 +35,15 @@ public final class FeastTests implements FabricGameTest {
     // The setting
 
     private static Block delightBlock(String name) {
-        return BuiltInRegistries.BLOCK.get(delight(name));
+        return BuiltInRegistries.BLOCK.getValue(delight(name));
     }
 
     private static Item delightItem(String name) {
-        return BuiltInRegistries.ITEM.get(delight(name));
+        return BuiltInRegistries.ITEM.getValue(delight(name));
     }
 
-    private static ResourceLocation delight(String name) {
-        return ResourceLocation.fromNamespaceAndPath("farmersdelight", name);
+    private static Identifier delight(String name) {
+        return Identifier.fromNamespaceAndPath("farmersdelight", name);
     }
 
     private static BlockState withServings(Block feast, int servings) {
@@ -108,8 +106,8 @@ public final class FeastTests implements FabricGameTest {
 
     // Opening
 
-    @GameTest(template = FoundationTests.PLATFORM)
-    public static void everyFeastIsAStation(GameTestHelper helper) {
+    @GameTest
+    public void everyFeastIsAStation(GameTestHelper helper) {
         List<Block> feasts = BuiltInRegistries.BLOCK.stream().filter(FeastBlock.class::isInstance).toList();
         helper.assertTrue(feasts.size() >= 6, "Farmer's Delight alone has six feasts, found " + feasts);
         for (Block feast : feasts) {
@@ -119,8 +117,8 @@ public final class FeastTests implements FabricGameTest {
         helper.succeed();
     }
 
-    @GameTest(template = FoundationTests.PLATFORM)
-    public static void opensOnlyForTheRightHand(GameTestHelper helper) {
+    @GameTest
+    public void opensOnlyForTheRightHand(GameTestHelper helper) {
         helper.setBlock(TABLE, chicken(4));
         BlockPos pos = helper.absolutePos(TABLE);
         FakePlayer player = TestPlayers.at(helper, TABLE);
@@ -139,8 +137,8 @@ public final class FeastTests implements FabricGameTest {
 
     // Serving
 
-    @GameTest(template = FoundationTests.PLATFORM)
-    public static void bowlInHandIsFilled(GameTestHelper helper) {
+    @GameTest
+    public void bowlInHandIsFilled(GameTestHelper helper) {
         FakePlayer player = guest(helper, chicken(4));
         player.getInventory().setItem(0, new ItemStack(Items.BOWL, 3));
         serve(helper, player, FeastServing.ANYWHERE);
@@ -151,8 +149,8 @@ public final class FeastTests implements FabricGameTest {
         finish(helper, player);
     }
 
-    @GameTest(template = FoundationTests.PLATFORM)
-    public static void bowlIsFoundInTheInventory(GameTestHelper helper) {
+    @GameTest
+    public void bowlIsFoundInTheInventory(GameTestHelper helper) {
         FakePlayer player = guest(helper, chicken(4));
         player.getInventory().setItem(0, new ItemStack(Items.IRON_SWORD));
         player.getInventory().setItem(20, new ItemStack(Items.BOWL, 2));
@@ -163,8 +161,8 @@ public final class FeastTests implements FabricGameTest {
         finish(helper, player);
     }
 
-    @GameTest(template = FoundationTests.PLATFORM)
-    public static void bowlInTheOffHandIsFilled(GameTestHelper helper) {
+    @GameTest
+    public void bowlInTheOffHandIsFilled(GameTestHelper helper) {
         FakePlayer player = guest(helper, chicken(4));
         player.getInventory().setItem(Inventory.SLOT_OFFHAND, new ItemStack(Items.BOWL, 2));
         serve(helper, player, FeastServing.ANYWHERE);
@@ -173,8 +171,8 @@ public final class FeastTests implements FabricGameTest {
         finish(helper, player);
     }
 
-    @GameTest(template = FoundationTests.PLATFORM)
-    public static void bowlOnTheCursorIsDipped(GameTestHelper helper) {
+    @GameTest
+    public void bowlOnTheCursorIsDipped(GameTestHelper helper) {
         FakePlayer player = guest(helper, chicken(4));
         player.getInventory().setItem(0, new ItemStack(Items.IRON_SWORD));
         player.inventoryMenu.setCarried(new ItemStack(Items.BOWL, 2));
@@ -190,8 +188,8 @@ public final class FeastTests implements FabricGameTest {
         finish(helper, player);
     }
 
-    @GameTest(template = FoundationTests.PLATFORM)
-    public static void wrongContainerDoesNothing(GameTestHelper helper) {
+    @GameTest
+    public void wrongContainerDoesNothing(GameTestHelper helper) {
         FakePlayer player = guest(helper, chicken(4));
         player.getInventory().setItem(0, new ItemStack(Items.STICK, 5));
         player.inventoryMenu.setCarried(new ItemStack(Items.GLASS_BOTTLE, 5));
@@ -208,8 +206,8 @@ public final class FeastTests implements FabricGameTest {
     }
 
     /** Every feast of Farmer's Delight, portion by portion to the end, against what the block says it serves. */
-    @GameTest(template = FoundationTests.PLATFORM)
-    public static void everyFeastServesAllItsPortions(GameTestHelper helper) {
+    @GameTest
+    public void everyFeastServesAllItsPortions(GameTestHelper helper) {
         for (Block block : BuiltInRegistries.BLOCK.stream().filter(FeastBlock.class::isInstance).toList()) {
             if (!BuiltInRegistries.BLOCK.getKey(block).getNamespace().equals("farmersdelight")) {
                 continue;
@@ -236,8 +234,8 @@ public final class FeastTests implements FabricGameTest {
     }
 
     /** The medley needs no container and serves another roll as it empties. */
-    @GameTest(template = FoundationTests.PLATFORM)
-    public static void riceRollsAreTakenByHand(GameTestHelper helper) {
+    @GameTest
+    public void riceRollsAreTakenByHand(GameTestHelper helper) {
         RiceRollMedleyBlock medley = (RiceRollMedleyBlock) delightBlock("rice_roll_medley_block");
         FakePlayer player = guest(helper, medley.defaultBlockState());
         act(helper, player, FeastStation.ACTION_SERVE, FeastServing.ANYWHERE, true);
@@ -248,8 +246,8 @@ public final class FeastTests implements FabricGameTest {
         finish(helper, player);
     }
 
-    @GameTest(template = FoundationTests.PLATFORM)
-    public static void shiftFillsAsManyBowlsAsThereAre(GameTestHelper helper) {
+    @GameTest
+    public void shiftFillsAsManyBowlsAsThereAre(GameTestHelper helper) {
         FakePlayer player = guest(helper, chicken(4));
         player.getInventory().setItem(9, new ItemStack(Items.BOWL, 3));
         act(helper, player, FeastStation.ACTION_SERVE, 9, true);
@@ -261,8 +259,8 @@ public final class FeastTests implements FabricGameTest {
 
     // Edges
 
-    @GameTest(template = FoundationTests.PLATFORM)
-    public static void fullInventoryLosesNothing(GameTestHelper helper) {
+    @GameTest
+    public void fullInventoryLosesNothing(GameTestHelper helper) {
         FakePlayer player = guest(helper, chicken(4));
         for (int slot = 0; slot < Inventory.INVENTORY_SIZE; slot++) {
             player.getInventory().setItem(slot, new ItemStack(Items.IRON_SWORD));
@@ -283,8 +281,8 @@ public final class FeastTests implements FabricGameTest {
     }
 
     /** With no room, Shift must not throw the whole dish on the floor. */
-    @GameTest(template = FoundationTests.PLATFORM)
-    public static void shiftStopsAtAFullInventory(GameTestHelper helper) {
+    @GameTest
+    public void shiftStopsAtAFullInventory(GameTestHelper helper) {
         FakePlayer player = guest(helper, chicken(4));
         for (int slot = 0; slot < Inventory.INVENTORY_SIZE; slot++) {
             player.getInventory().setItem(slot, new ItemStack(Items.IRON_SWORD));
@@ -297,8 +295,8 @@ public final class FeastTests implements FabricGameTest {
         finish(helper, player);
     }
 
-    @GameTest(template = FoundationTests.PLATFORM)
-    public static void twoGuestsDoNotGetTheSamePortion(GameTestHelper helper) {
+    @GameTest
+    public void twoGuestsDoNotGetTheSamePortion(GameTestHelper helper) {
         FakePlayer first = guest(helper, chicken(1));
         FakePlayer second = anotherGuest(helper);
         first.getInventory().setItem(0, new ItemStack(Items.BOWL, 2));
@@ -314,8 +312,8 @@ public final class FeastTests implements FabricGameTest {
     }
 
     /** The empty dish stays until it is cleared, and then drops just what the block itself drops. */
-    @GameTest(template = FoundationTests.PLATFORM)
-    public static void emptyDishIsClearedOnce(GameTestHelper helper) {
+    @GameTest
+    public void emptyDishIsClearedOnce(GameTestHelper helper) {
         FakePlayer player = guest(helper, chicken(1));
         player.getInventory().setItem(0, new ItemStack(Items.BOWL, 2));
         act(helper, player, FeastStation.ACTION_CLEAR, 0, false);
@@ -331,8 +329,8 @@ public final class FeastTests implements FabricGameTest {
     }
 
     /** In creative mode the block keeps the bowl, and still wants one. */
-    @GameTest(template = FoundationTests.PLATFORM)
-    public static void creativeKeepsTheBowl(GameTestHelper helper) {
+    @GameTest
+    public void creativeKeepsTheBowl(GameTestHelper helper) {
         FakePlayer player = guest(helper, chicken(4));
         player.setGameMode(GameType.CREATIVE);
         serve(helper, player, FeastServing.ANYWHERE);
@@ -346,8 +344,8 @@ public final class FeastTests implements FabricGameTest {
     }
 
     /** A feast that refuses its own container is given back to its own use, and the player leaves the station. */
-    @GameTest(template = FoundationTests.PLATFORM)
-    public static void feastWithItsOwnWayIsLeftAlone(GameTestHelper helper) {
+    @GameTest
+    public void feastWithItsOwnWayIsLeftAlone(GameTestHelper helper) {
         FakePlayer player = guest(helper, StubbornFeast.BLOCK.defaultBlockState());
         player.getInventory().setItem(0, new ItemStack(Items.BOWL));
         serve(helper, player, FeastServing.ANYWHERE);

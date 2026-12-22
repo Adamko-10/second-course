@@ -10,8 +10,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.core.NonNullList;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -70,16 +72,16 @@ public final class MatLogic implements StationLogic {
             case MatStation.ACTION_PUT -> put(station, player, mat, data);
             case MatStation.ACTION_TAKE -> take(station, player, mat);
             case MatStation.ACTION_ROLL -> roll(station, player, mat);
-            case MatStation.ACTION_FILL -> fill(station, player, mat, ResourceLocation.tryParse(data.getString(MatStation.RECIPE)));
+            case MatStation.ACTION_FILL -> fill(station, player, mat, Identifier.tryParse(data.getStringOr(MatStation.RECIPE, "")));
             default -> {
             }
         }
     }
 
     private void put(StationContext station, Player player, BakingMatBlockEntityImpl mat, CompoundTag data) {
-        NonNullList<ItemStack> inventory = player.getInventory().items;
+        NonNullList<ItemStack> inventory = player.getInventory().getNonEquipmentItems();
         boolean fromCursor = !data.contains(MatStation.FROM);
-        int slot = data.getInt(MatStation.FROM);
+        int slot = data.getIntOr(MatStation.FROM, -1);
         if (!fromCursor && (slot < 0 || slot >= inventory.size())) {
             return;
         }
@@ -169,7 +171,7 @@ public final class MatLogic implements StationLogic {
         }
         if (pin.isEmpty()) {
             // Last, or the line about the finished dish would replace it at once.
-            sound(station, SoundEvents.ITEM_BREAK, 0.8F, 1.0F);
+            sound(station, SoundEvents.ITEM_BREAK.value(), 0.8F, 1.0F);
             refuse(station, player, "pin_broke");
         }
     }
@@ -183,15 +185,15 @@ public final class MatLogic implements StationLogic {
         Vec3 middle = Vec3.atBottomCenterOf(station.pos());
         item.setPos(middle.x, middle.y + POP_HEIGHT, middle.z);
         item.setDeltaMovement(POP_SPEED);
-        item.hasImpulse = true;
+        item.needsSync = true;
         item.setPickUpDelay(TICKS_SHOWN);
         servings.add(new Serving(item, cook, now + TICKS_SHOWN));
     }
 
     /** Lays a whole recipe on the mat, or nothing at all when a part of it is missing. */
-    private void fill(StationContext station, Player player, BakingMatBlockEntityImpl mat, ResourceLocation id) {
+    private void fill(StationContext station, Player player, BakingMatBlockEntityImpl mat, Identifier id) {
         RecipeHolder<BakingMatRecipeImpl> recipe =
-                MatRecipes.all(station.level()).stream().filter(one -> one.id().equals(id)).findFirst().orElse(null);
+                MatRecipes.all(station.level()).stream().filter(one -> one.id().identifier().equals(id)).findFirst().orElse(null);
         if (recipe == null) {
             return;
         }
@@ -202,7 +204,7 @@ public final class MatLogic implements StationLogic {
         while (!MatRecipes.isBare(mat)) {
             give(player, mat.removeItem().copy());
         }
-        List<ItemStack> pieces = gather(player.getInventory().items, recipe.value().getIngredients(), player.hasInfiniteMaterials());
+        List<ItemStack> pieces = gather(player.getInventory().getNonEquipmentItems(), recipe.value().getIngredients(), player.hasInfiniteMaterials());
         if (pieces.isEmpty()) {
             refuse(station, player, "missing");
             return;
@@ -250,15 +252,15 @@ public final class MatLogic implements StationLogic {
 
     private static void refuse(StationContext station, Player player, String why) {
         CompoundTag data = new CompoundTag();
-        data.putUUID(MatStation.PLAYER, player.getUUID());
+        data.store(MatStation.PLAYER, UUIDUtil.CODEC, player.getUUID());
         data.putString(MatStation.WHY, why);
         station.effect(MatStation.EFFECT_REFUSED, null, data);
     }
 
-    private static void effect(StationContext station, ResourceLocation effect, Player player, ItemStack stack) {
+    private static void effect(StationContext station, Identifier effect, Player player, ItemStack stack) {
         CompoundTag data = new CompoundTag();
-        data.putUUID(MatStation.PLAYER, player.getUUID());
-        data.put(MatStation.STACK, stack.save(station.level().registryAccess()));
+        data.store(MatStation.PLAYER, UUIDUtil.CODEC, player.getUUID());
+        data.store(MatStation.STACK, ItemStack.CODEC, station.level().registryAccess().createSerializationContext(NbtOps.INSTANCE), stack);
         station.effect(effect, null, data);
     }
 

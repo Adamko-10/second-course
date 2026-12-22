@@ -5,14 +5,14 @@ import com.pockyl.diegesis.api.station.StationType;
 import dev.adamko10.secondcourse.SecondCourse;
 import dev.adamko10.secondcourse.SecondCourseConfig;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 
 /** A pie or cake: its slices are cut by hand. */
 public final class SliceStation {
-    public static final ResourceLocation ID = SecondCourse.id("slice");
+    public static final Identifier ID = SecondCourse.id("slice");
 
     /** Cut the slice {@link #GONE} names. */
     public static final String ACTION_CUT = "cut";
@@ -22,8 +22,8 @@ public final class SliceStation {
     public static final String GONE = "gone";
 
     /** A slice was cut ({@link #GONE} tells which), or eaten. */
-    public static final ResourceLocation EFFECT_CUT = SecondCourse.id("slice_cut");
-    public static final ResourceLocation EFFECT_EATEN = SecondCourse.id("slice_eaten");
+    public static final Identifier EFFECT_CUT = SecondCourse.id("slice_cut");
+    public static final Identifier EFFECT_EATEN = SecondCourse.id("slice_eaten");
 
     /** The scene's node that takes the mouse and stands for the whole pie or cake. */
     public static final String NODE_DISH = "dish";

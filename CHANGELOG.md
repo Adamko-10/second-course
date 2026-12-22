@@ -4,10 +4,11 @@
 
 Second Course is made new from the start.
 
-### On Fabric 1.21.1
-- The same as on NeoForge. The settings open from Mod Menu, if you have it; it is not needed.
-- Needs Farmer's Delight Refabricated 3.3.6, Hands-On Delight 1.10.1, Diegesis 1.0.0-beta.28 and Fabric API 0.116.2, or newer.
-- With Ube's Delight, 0.4.16 or newer.
+### On Fabric 1.21.11
+- The same as on NeoForge 1.21.1. The settings open from Mod Menu, if you have it; it is not needed.
+- Needs Farmer's Delight Refabricated 1.21.11-3.6.16, Hands-On Delight 1.9.0, Diegesis 1.0.0-beta.28 and Fabric API 0.139.5, or
+  newer.
+- With Ube's Delight, 0.4.11 or newer.
 
 ### New
 - Feasts: serve the portions of every Farmer's Delight feast by hand.

@@ -98,7 +98,7 @@ tasks.named('remapJar') {
 }
 
 // The tests and the picture script as small mods beside the released jar. They play in the names players' games use, not in a
-// development run: Farmer's Delight Refabricated for 1.21.1 does not load in one.
+// development run: Farmer's Delight Refabricated for 1.21.11 does not load in one.
 def helperMod = { String name ->
     def plain = tasks.register("${name}Jar", Jar) {
         from sourceSets[name].output
@@ -114,6 +114,29 @@ def helperMod = { String name ->
     }
 }
 def testsJar = helperMod('gametest')
+
+// Minecraft 1.21.11 wants a file for each test: written here for every method marked @GameTest. All play in the same room, 9 x 6 x 9
+// with a floor of smooth stone, and may take 100 ticks.
+def testSources = fileTree('src/gametest/java') { include '**/*Tests.java' }
+def testFiles = layout.buildDirectory.dir('generated/gametest')
+def writeTestFiles = tasks.register('writeTestFiles') {
+    inputs.files(testSources)
+    outputs.dir(testFiles)
+    doLast {
+        def folder = testFiles.get().dir('data/second_course_tests/test_instance').asFile
+        folder.deleteDir()
+        testSources.each { source ->
+            (source.getText('UTF-8') =~ /@GameTest\s+public void (\w+)\(/).each { test ->
+                def name = "${source.name - '.java'}/${test[1]}".toLowerCase(Locale.ROOT)
+                def file = new File(folder, "${name}.json")
+                file.parentFile.mkdirs()
+                file.text = groovy.json.JsonOutput.toJson([type: 'minecraft:function', function: "second_course_tests:${name}".toString(),
+                        environment: 'minecraft:default', structure: 'second_course:platform', max_ticks: 100])
+            }
+        }
+    }
+}
+sourceSets.gametest.resources.srcDir(files(testFiles).builtBy(writeTestFiles))
 def shotsJar = helperMod('shots')
 
 // A server that dies while loading may still end with code 0, so its log has to say that the tests passed. Hands-On Delight has its own
@@ -137,7 +160,8 @@ tasks.register('runGameTestServer', net.fabricmc.loom.task.prod.ServerProduction
         def passed = serverLog.exists() ? serverLog.text.find(/All \d+ required tests passed/) : null
         if (passed == null) throw new GradleException("The server tests did not pass or never ran: see ${serverLog}")
         def ours = report.text.count('classname="second_course:platform"')
-        if (ours == 0) throw new GradleException("None of our tests ran: see ${report}")
+        def written = fileTree(testFiles) { include '**/*.json' }.size()
+        if (ours == 0 || ours != written) throw new GradleException("Only ${ours} of our ${written} tests ran: see ${report}")
         println "${passed}, ${ours} of them ours"
     }
 }
@@ -158,7 +182,7 @@ tasks.register('runShots', net.fabricmc.loom.task.prod.ClientProductionRunTask) 
         if (system.freeMemorySize < needed) throw new GradleException('Not enough free memory for the picture client')
         file('run/shots').mkdirs()
         file('run/shots/options.txt').text = [
-                'version:3955', 'renderDistance:4', 'simulationDistance:5', 'soundCategory_master:0.0', 'pauseOnLostFocus:false',
+                'version:4671', 'renderDistance:4', 'simulationDistance:5', 'soundCategory_master:0.0', 'pauseOnLostFocus:false',
                 'onboardAccessibility:false', 'skipMultiplayerWarning:true', 'tutorialStep:none', 'narrator:0', 'maxFps:60',
                 'graphicsMode:1', 'fullscreen:false', 'renderClouds:"false"'].join('\n') + '\n'
     }
