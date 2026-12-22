@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.0-beta.1
+## 1.0.0
 
 Second Course is made new from the start.
 
