@@ -27,8 +27,8 @@ Sneak, or hold something else, and every block works as it always did.
 
 ## What you need
 
-Fabric 26.1.2 with Fabric Loader 0.19.5 and Fabric API 0.155.3 or newer,
-[Farmer's Delight Refabricated](https://www.curseforge.com/minecraft/mc-mods/farmers-delight-refabricated) 26.1-3.6.30 or newer,
+Fabric 26.2 with Fabric Loader 0.19.5 and Fabric API 0.161.0 or newer,
+[Farmer's Delight Refabricated](https://www.curseforge.com/minecraft/mc-mods/farmers-delight-refabricated) 26.2-3.6.30 or newer,
 Hands-On Delight 1.9.1 or newer and Diegesis 1.0.0-beta.28 or newer. Ube's Delight 0.4.15 or newer is optional.
 In multiplayer the server and all players need the mod.
 

@@ -18,7 +18,7 @@
     "fabric-api": ">=${fabricApiVersion}",
     "minecraft": "${minecraftVersion}",
     "java": ">=25",
-    "farmersdelight": ">=26.1-3.6.30",
+    "farmersdelight": ">=26.2-3.6.30",
     "diegesis": ">=1.0.0-beta.28",
     "handson_delight": ">=1.9.1"
   },

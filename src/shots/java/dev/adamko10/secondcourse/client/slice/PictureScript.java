@@ -297,13 +297,13 @@ public final class PictureScript implements ClientModInitializer {
     }
 
     private void leftDown() {
-        onClient(() -> minecraft.screen.mouseClicked(leftButton(), false));
+        onClient(() -> minecraft.gui.screen().mouseClicked(leftButton(), false));
     }
 
     private void leftUp() {
         onClient(() -> {
-            if (minecraft.screen != null) {
-                minecraft.screen.mouseReleased(leftButton());
+            if (minecraft.gui.screen() != null) {
+                minecraft.gui.screen().mouseReleased(leftButton());
             }
         });
     }
@@ -334,7 +334,7 @@ public final class PictureScript implements ClientModInitializer {
                     registries -> registries.lookupOrThrow(Registries.WORLD_PRESET).getOrThrow(WorldPresets.FLAT).value()
                             .createWorldDimensions(), new TitleScreen());
         });
-        while (minecraft.player == null || minecraft.screen != null) {
+        while (minecraft.player == null || minecraft.gui.screen() != null) {
             pause(200);
         }
         onServer(player -> {
@@ -403,17 +403,17 @@ public final class PictureScript implements ClientModInitializer {
         onClient(() -> minecraft.gameMode.useItemOn(minecraft.player, InteractionHand.MAIN_HAND,
                 new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false)));
         pause(1800);
-        LOGGER.info("PICTURES opened {} screen {}", pos, minecraft.screen);
+        LOGGER.info("PICTURES opened {} screen {}", pos, minecraft.gui.screen());
     }
 
     private void close() {
         onClient(() -> {
-            if (minecraft.screen != null) {
-                minecraft.screen.onClose();
+            if (minecraft.gui.screen() != null) {
+                minecraft.gui.screen().onClose();
             }
         });
         pause(1200);
-        LOGGER.info("PICTURES closed, screen {}", minecraft.screen);
+        LOGGER.info("PICTURES closed, screen {}", minecraft.gui.screen());
     }
 
     private void report(String what, BlockPos pos) {
@@ -423,9 +423,9 @@ public final class PictureScript implements ClientModInitializer {
 
     private void shot(String name) {
         shots++;
-        onClient(() -> minecraft.getToastManager().clear());
+        onClient(() -> minecraft.gui.toastManager().clear());
         pause(40);
-        onClient(() -> Screenshot.grab(new File("."), name + ".png", minecraft.getMainRenderTarget(), 1, message -> {
+        onClient(() -> Screenshot.grab(new File("."), name + ".png", minecraft.gameRenderer.mainRenderTarget(), 1, message -> {
         }));
     }
 

@@ -10,6 +10,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * Catches the items a block throws out while it is cut, so that they go to the cook instead of onto the floor. The block itself
@@ -48,7 +49,7 @@ final class DropCatcher {
     }
 
     private static boolean isCaught(Entity entity, Level in) {
-        if (level == null || in != level || !(entity instanceof ItemEntity item) || !item.position().closerThan(pos.getCenter(), REACH)) {
+        if (level == null || in != level || !(entity instanceof ItemEntity item) || !item.position().closerThan(Vec3.atCenterOf(pos), REACH)) {
             return false;
         }
         if (!item.getItem().isEmpty()) {

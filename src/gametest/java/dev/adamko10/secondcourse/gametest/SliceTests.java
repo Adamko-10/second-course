@@ -12,7 +12,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
@@ -240,7 +240,7 @@ public final class SliceTests {
     }
 
     private static void assertFloor(GameTestHelper helper, int count) {
-        int found = helper.getEntities(EntityType.ITEM).size();
+        int found = helper.getEntities(EntityTypes.ITEM).size();
         helper.assertTrue(found == count, "Expected " + count + " items on the floor, found " + found);
     }
 }

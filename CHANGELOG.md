@@ -4,9 +4,9 @@
 
 Second Course is made new from the start.
 
-### On Fabric 26.1.2
+### On Fabric 26.2
 - The same as on NeoForge 1.21.1. The settings open from Mod Menu, if you have it; it is not needed.
-- Needs Farmer's Delight Refabricated 26.1-3.6.30, Hands-On Delight 1.9.1, Diegesis 1.0.0-beta.28 and Fabric API 0.155.3, or newer.
+- Needs Farmer's Delight Refabricated 26.2-3.6.30, Hands-On Delight 1.9.1, Diegesis 1.0.0-beta.28 and Fabric API 0.161.0, or newer.
 - With Ube's Delight, 0.4.15 or newer.
 
 ### New
