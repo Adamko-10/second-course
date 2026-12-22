@@ -46,11 +46,11 @@ public final class SliceLogic implements StationLogic {
 
     private static boolean cut(StationContext station, Player player) {
         return changesBlock(station, player, () -> Knives.withKnifeInHand(player,
-                () -> useKnife(station.level(), station.pos(), player)));
+                () -> useHand(station.level(), station.pos(), player)));
     }
 
     private static boolean eat(StationContext station, Player player) {
-        return changesBlock(station, player, () -> Knives.withEmptyHand(player, () -> useEmptyHand(station.level(), station.pos(), player)));
+        return changesBlock(station, player, () -> Knives.withEmptyHand(player, () -> useHand(station.level(), station.pos(), player)));
     }
 
     /** Runs {@code use}, hands the player what the block threw out, and tells whether the block changed. */
@@ -65,17 +65,11 @@ public final class SliceLogic implements StationLogic {
         return station.level().getBlockState(station.pos()) != before;
     }
 
-    private static void useKnife(Level level, BlockPos pos, Player player) {
+    /** Uses the block with what is in the main hand now: a knife cuts, an empty hand takes a bite. */
+    private static void useHand(Level level, BlockPos pos, Player player) {
         BlockHitResult hit = topOf(level, pos);
         if (clickGoesOn(level, player, hit)) {
-            level.getBlockState(pos).useItemOn(player.getMainHandItem(), level, player, InteractionHand.MAIN_HAND, hit);
-        }
-    }
-
-    private static void useEmptyHand(Level level, BlockPos pos, Player player) {
-        BlockHitResult hit = topOf(level, pos);
-        if (clickGoesOn(level, player, hit)) {
-            level.getBlockState(pos).useWithoutItem(level, player, hit);
+            level.getBlockState(pos).use(level, player, InteractionHand.MAIN_HAND, hit);
         }
     }
 

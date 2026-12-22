@@ -36,6 +36,11 @@ public final class DropCatcher {
         }
     }
 
+    /** Whether a cut at {@code at} is being made right now. */
+    static boolean isCutting(Level in, BlockPos at) {
+        return level != null && level == in && at.equals(pos);
+    }
+
     /** Asked for everything about to join a world (ItemDropMixin); true for what is caught and must not join it. */
     public static boolean takes(Level joined, Entity entity) {
         if (level == null || joined != level || !(entity instanceof ItemEntity item)

@@ -45,7 +45,7 @@ public final class FeastTests implements FabricGameTest {
     }
 
     private static ResourceLocation delight(String name) {
-        return ResourceLocation.fromNamespaceAndPath("farmersdelight", name);
+        return new ResourceLocation("farmersdelight", name);
     }
 
     private static BlockState withServings(Block feast, int servings) {

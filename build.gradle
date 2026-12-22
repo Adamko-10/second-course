@@ -6,7 +6,7 @@ plugins {
 
 group = 'dev.adamko10'
 version = "${mod_version}+${minecraft_version}"
-java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 
 repositories {
     maven {
@@ -16,6 +16,10 @@ repositories {
     maven {
         url = 'https://maven.terraformersmc.com/releases/'
         content { includeGroup 'com.terraformersmc' }
+    }
+    maven {
+        url = 'https://mvn.devos.one/releases/'
+        content { includeGroup 'io.github.fabricators_of_create.Porting-Lib' }
     }
 }
 
@@ -51,6 +55,10 @@ dependencies {
     modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
     required.each { modCompileOnly it }
     modCompileOnly ubesDelight
+    // Ube's Delight carries this library in its jar, where the compiler does not look; its mat and its recipes are made of it.
+    ['core', 'transfer'].each {
+        modCompileOnly("io.github.fabricators_of_create.Porting-Lib:${it}:${porting_lib_version}") { transitive = false }
+    }
     // Opens our settings from its list of mods; players don't need it.
     modCompileOnly("com.terraformersmc:modmenu:${mod_menu_version}") { transitive = false }
 
@@ -98,7 +106,7 @@ tasks.named('remapJar') {
 }
 
 // The tests and the picture script as small mods beside the released jar. They play in the names players' games use, not in a
-// development run: Farmer's Delight Refabricated for 1.21.1 does not load in one.
+// development run, so what is tested is what players get.
 def helperMod = { String name ->
     def plain = tasks.register("${name}Jar", Jar) {
         from sourceSets[name].output
@@ -121,13 +129,17 @@ def shotsJar = helperMod('shots')
 tasks.register('runGameTestServer', net.fabricmc.loom.task.prod.ServerProductionRunTask) {
     mods.from(tasks.named('remapJar'), testsJar, configurations.playedMods, configurations.testedMods)
     installerVersion = '1.1.0'
+    outputs.upToDateWhen { false }
     jvmArgs.add('-Dfabric-api.gametest')
     runDir = file('run/gametest')
     def serverLog = file('run/gametest/logs/latest.log')
     def report = file('run/gametest/report.xml')
     jvmArgs.add("-Dfabric-api.gametest.report-file=${report.absolutePath}".toString())
     def eula = file('run/gametest/eula.txt')
+    def world = file('run/gametest/world')
     doFirst {
+        // What lay on the floor in the run before would be loaded again and counted.
+        world.deleteDir()
         serverLog.delete()
         report.delete()
         eula.parentFile.mkdirs()
@@ -158,7 +170,7 @@ tasks.register('runShots', net.fabricmc.loom.task.prod.ClientProductionRunTask) 
         if (system.freeMemorySize < needed) throw new GradleException('Not enough free memory for the picture client')
         file('run/shots').mkdirs()
         file('run/shots/options.txt').text = [
-                'version:3955', 'renderDistance:4', 'simulationDistance:5', 'soundCategory_master:0.0', 'pauseOnLostFocus:false',
+                'version:3465', 'renderDistance:4', 'simulationDistance:5', 'soundCategory_master:0.0', 'pauseOnLostFocus:false',
                 'onboardAccessibility:false', 'skipMultiplayerWarning:true', 'tutorialStep:none', 'narrator:0', 'maxFps:60',
                 'graphicsMode:1', 'fullscreen:false', 'renderClouds:"false"'].join('\n') + '\n'
     }

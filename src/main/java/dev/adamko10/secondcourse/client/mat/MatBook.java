@@ -9,11 +9,11 @@ import dev.adamko10.secondcourse.mat.MatStation;
 import java.util.List;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.Recipe;
 
 /** The recipe book beside the mat: every rolling recipe of the game. A click on a result lays its ingredients on the mat. */
 public final class MatBook implements BookSource {
-    private List<? extends RecipeHolder<?>> read = List.of();
+    private List<? extends Recipe<?>> read = List.of();
     private List<BookPage> pages = List.of();
 
     @Override
@@ -22,8 +22,8 @@ public final class MatBook implements BookSource {
         if (!recipes.equals(read)) {
             read = recipes;
             pages = recipes.stream()
-                    .filter(recipe -> !recipe.value().getResultList().isEmpty())
-                    .map(recipe -> new BookPage(recipe.id(), recipe.value().getResultList().getFirst().copy(), recipe.value().getIngredients()))
+                    .filter(recipe -> !recipe.getResultList().isEmpty())
+                    .map(recipe -> new BookPage(recipe.getId(), recipe.getResultList().get(0).copy(), recipe.getIngredients()))
                     .toList();
         }
         return pages;

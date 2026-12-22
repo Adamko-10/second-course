@@ -326,7 +326,7 @@ public final class PictureScript implements ClientModInitializer {
                     WorldDataConfiguration.DEFAULT);
             minecraft.createWorldOpenFlows().createFreshLevel("pictures_" + System.currentTimeMillis(), settings, new WorldOptions(1, false, false),
                     registries -> registries.registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow(WorldPresets.FLAT).value()
-                            .createWorldDimensions(), new TitleScreen());
+                            .createWorldDimensions());
         });
         while (minecraft.player == null || minecraft.screen != null) {
             pause(200);
@@ -345,7 +345,7 @@ public final class PictureScript implements ClientModInitializer {
     /** Puts a block on the table, stands the player before it and fills the hand. */
     private BlockPos place(int x, String block, ItemStack held) {
         BlockPos pos = new BlockPos(x, TABLE_Y + 1, 0);
-        Block found = BuiltInRegistries.BLOCK.get(ResourceLocation.parse(block));
+        Block found = BuiltInRegistries.BLOCK.get(new ResourceLocation(block));
         onServer(player -> {
             player.serverLevel().setBlockAndUpdate(pos, found.defaultBlockState());
             player.teleportTo(player.serverLevel(), x + 0.5, TABLE_Y, -1.2, 0, 25);
@@ -368,7 +368,7 @@ public final class PictureScript implements ClientModInitializer {
     }
 
     private static ItemStack stack(String id, int count) {
-        Item item = BuiltInRegistries.ITEM.get(ResourceLocation.parse(id));
+        Item item = BuiltInRegistries.ITEM.get(new ResourceLocation(id));
         if (item == Items.AIR) {
             LOGGER.error("PICTURES no item {}", id);
         }
@@ -381,13 +381,13 @@ public final class PictureScript implements ClientModInitializer {
             var level = player.serverLevel();
             var mat = (BakingMatBlockEntityImpl) level.getBlockEntity(pos);
             var recipe = MatRecipes.all(level).stream()
-                    .filter(one -> BuiltInRegistries.ITEM.getKey(one.value().getResultItem(level.registryAccess()).getItem()).getPath()
-                            .contains(ResourceLocation.parse(result).getPath())).findFirst();
+                    .filter(one -> BuiltInRegistries.ITEM.getKey(one.getResultItem(level.registryAccess()).getItem()).getPath()
+                            .contains(new ResourceLocation(result).getPath())).findFirst();
             if (recipe.isEmpty()) {
-                LOGGER.error("PICTURES no mat recipe for {}: {}", result, MatRecipes.all(level).stream().map(one -> one.id().toString()).toList());
+                LOGGER.error("PICTURES no mat recipe for {}: {}", result, MatRecipes.all(level).stream().map(one -> one.getId().toString()).toList());
                 return;
             }
-            recipe.get().value().getIngredients().stream().filter(one -> !one.isEmpty())
+            recipe.get().getIngredients().stream().filter(one -> !one.isEmpty())
                     .forEach(one -> mat.addItem(one.getItems()[0].copyWithCount(1)));
         });
         pause(500);
@@ -429,7 +429,7 @@ public final class PictureScript implements ClientModInitializer {
 
     private void onServer(Consumer<ServerPlayer> work) {
         MinecraftServer server = minecraft.getSingleplayerServer();
-        server.submit(() -> work.accept(server.getPlayerList().getPlayers().getFirst())).join();
+        server.submit(() -> work.accept(server.getPlayerList().getPlayers().get(0))).join();
     }
 
     private static void pause(long millis) {

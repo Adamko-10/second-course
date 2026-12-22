@@ -8,6 +8,7 @@ import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 /** Slices that have just been cut: each slides out of the dish and is gone; Diegesis shows the item flying to the inventory. */
@@ -71,7 +72,9 @@ final class LooseSlices {
 
     private static void paint(CutPlan plan, PoseStack pose, MultiBufferSource buffers, int light) {
         pose.pushPose();
-        pose.mulPose(plan.pose());
+        pose.mulPoseMatrix(plan.pose());
+        // mulPoseMatrix leaves the normals as they are, so the light would fall on the slice as if it were not turned.
+        pose.last().normal().rotate(plan.pose().getUnnormalizedRotation(new Quaternionf()));
         Minecraft.getInstance().getBlockRenderer().renderSingleBlock(plan.single(), pose, buffers, light, OverlayTexture.NO_OVERLAY);
         pose.popPose();
     }

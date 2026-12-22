@@ -4,14 +4,14 @@ import com.chefmooon.ubesdelight.common.block.BakingMatBlock;
 import com.chefmooon.ubesdelight.common.block.entity.fabric.BakingMatBlockEntityImpl;
 import com.chefmooon.ubesdelight.common.crafting.fabric.BakingMatRecipeImpl;
 import com.chefmooon.ubesdelight.common.registry.fabric.UbesDelightRecipeTypesImpl;
+import com.mojang.datafixers.util.Pair;
+import io.github.fabricators_of_create.porting_lib.transfer.item.RecipeWrapper;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.Level;
-import vectorwing.farmersdelight.refabricated.inventory.RecipeWrapper;
 
 /** What can be rolled, read from the recipe manager each time, so data packs and other mods count too. */
 public final class MatRecipes {
@@ -21,13 +21,13 @@ public final class MatRecipes {
      * @param result one stack of what comes out for certain
      * @param left   how many rolls it still takes, the last one included
      */
-    public record Work(RecipeHolder<BakingMatRecipeImpl> recipe, ItemStack result, int left) {
+    public record Work(BakingMatRecipeImpl recipe, ItemStack result, int left) {
     }
 
     private MatRecipes() {
     }
 
-    public static List<RecipeHolder<BakingMatRecipeImpl>> all(Level level) {
+    public static List<BakingMatRecipeImpl> all(Level level) {
         return level.getRecipeManager().getAllRecipesFor(UbesDelightRecipeTypesImpl.BAKING_MAT.get());
     }
 
@@ -51,14 +51,16 @@ public final class MatRecipes {
      *
      * @param last the recipe of the roll before, tried first as the mat itself does; may be null
      */
-    public static Optional<Work> work(Level level, BakingMatBlockEntityImpl mat, RecipeHolder<BakingMatRecipeImpl> last) {
+    public static Optional<Work> work(Level level, BakingMatBlockEntityImpl mat, BakingMatRecipeImpl last) {
         if (isBare(mat)) {
             return Optional.empty();
         }
         return level.getRecipeManager()
-                .getRecipeFor(UbesDelightRecipeTypesImpl.BAKING_MAT.get(), new RecipeWrapper(mat.getInventory()), level, last)
-                .filter(recipe -> !recipe.value().getResultList().isEmpty())
-                .map(recipe -> new Work(recipe, recipe.value().getResultList().getFirst().copy(), rollsLeft(recipe.value(), mat)));
+                .getRecipeFor(UbesDelightRecipeTypesImpl.BAKING_MAT.get(), new RecipeWrapper(mat.getInventory()), level,
+                        last == null ? null : last.getId())
+                .map(Pair::getSecond)
+                .filter(recipe -> !recipe.getResultList().isEmpty())
+                .map(recipe -> new Work(recipe, recipe.getResultList().get(0).copy(), rollsLeft(recipe, mat)));
     }
 
     /** The first roll makes the first stage, each further one the next stage, and one more the finished thing. */
@@ -67,7 +69,7 @@ public final class MatRecipes {
         if (!isRolling(mat)) {
             return stages.size() + 1;
         }
-        ItemStack dough = contents(mat).getFirst();
+        ItemStack dough = contents(mat).get(0);
         for (int stage = 0; stage < stages.size(); stage++) {
             if (stages.get(stage).test(dough)) {
                 return stages.size() - stage;
@@ -78,12 +80,12 @@ public final class MatRecipes {
 
     public static boolean isIngredient(Level level, ItemStack stack) {
         return !stack.isEmpty() && all(level).stream()
-                .anyMatch(recipe -> recipe.value().getIngredients().stream().anyMatch(ingredient -> ingredient.test(stack)));
+                .anyMatch(recipe -> recipe.getIngredients().stream().anyMatch(ingredient -> ingredient.test(stack)));
     }
 
     /** Whether some recipe needs everything in {@code lying} and more: the player is on the way to something. */
     public static boolean isBeginning(Level level, List<ItemStack> lying) {
-        return all(level).stream().map(recipe -> recipe.value().getIngredients())
+        return all(level).stream().map(recipe -> recipe.getIngredients())
                 .anyMatch(wanted -> wanted.size() > lying.size() && eachHasPlace(lying, new ArrayList<>(wanted), 0));
     }
 

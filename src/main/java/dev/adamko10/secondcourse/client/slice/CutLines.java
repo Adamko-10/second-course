@@ -6,8 +6,8 @@ import org.joml.Vector3f;
 
 /** The dashed line where the knife should go, and the dark groove where it has been, as flat strips on the pastry. */
 final class CutLines {
-    static final ResourceLocation GUIDE_TEXTURE = ResourceLocation.withDefaultNamespace("block/white_concrete");
-    static final ResourceLocation GROOVE_TEXTURE = ResourceLocation.withDefaultNamespace("block/brown_concrete");
+    static final ResourceLocation GUIDE_TEXTURE = new ResourceLocation("minecraft", "block/white_concrete");
+    static final ResourceLocation GROOVE_TEXTURE = new ResourceLocation("minecraft", "block/brown_concrete");
 
     private static final float DASH = 0.7F;
     private static final float GAP = 0.5F;

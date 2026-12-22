@@ -11,7 +11,7 @@ public final class RollingPins {
     }
 
     public static boolean isPin(ItemStack stack) {
-        return stack.is(CommonTags.C_TOOLS_ROLLING_PIN);
+        return stack.is(CommonTags.C_TOOLS_ROLLING_PINS);
     }
 
     /**

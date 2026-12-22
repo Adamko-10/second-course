@@ -1,6 +1,7 @@
 package dev.adamko10.secondcourse.mixin;
 
 import dev.adamko10.secondcourse.slice.CakeClicks;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -9,6 +10,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import vectorwing.farmersdelight.common.item.KnifeItem;
 
@@ -21,5 +23,12 @@ abstract class CakeClickMixin {
         if (CakeClicks.opensStation(player, level, hand, hit)) {
             result.setReturnValue(InteractionResult.PASS);
         }
+    }
+
+    /** Not required: a version of Farmer's Delight that looks at the clicked block needs no help. */
+    @Redirect(method = "onCakeInteraction", require = 0, at = @At(value = "INVOKE", remap = true,
+            target = "Lnet/minecraft/world/entity/player/Player;blockPosition()Lnet/minecraft/core/BlockPos;"))
+    private static BlockPos secondCourse$whereTheCakeIs(Player self, Player player, Level level, InteractionHand hand, BlockHitResult hit) {
+        return CakeClicks.cakeOf(level, hit, self.blockPosition());
     }
 }

@@ -15,11 +15,11 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -39,7 +39,7 @@ public final class MatLogic implements StationLogic {
     private static final Vec3 POP_SPEED = new Vec3(0, 0.18, 0);
 
     private long nextRoll = Long.MIN_VALUE;
-    private RecipeHolder<BakingMatRecipeImpl> lastRecipe;
+    private BakingMatRecipeImpl lastRecipe;
     private final List<Serving> servings = new ArrayList<>();
 
     /** Something finished that is still shown. It is a normal item in the world all the time, so it can't get lost with the station. */
@@ -103,7 +103,7 @@ public final class MatLogic implements StationLogic {
 
     /** Moves one piece of {@code stack} to the mat. As at the block itself, a creative player keeps it. */
     private static boolean lay(Player player, BakingMatBlockEntityImpl mat, ItemStack stack) {
-        boolean laid = mat.addItem(player.hasInfiniteMaterials() ? stack.copyWithCount(1) : stack);
+        boolean laid = mat.addItem(player.getAbilities().instabuild ? stack.copyWithCount(1) : stack);
         player.getInventory().setChanged();
         return laid;
     }
@@ -123,11 +123,11 @@ public final class MatLogic implements StationLogic {
 
     /** What does not fit is dropped at the player's feet. */
     private static void give(Player player, ItemStack stack) {
-        if (player.hasInfiniteMaterials() && player.getInventory().contains(stack)) {
+        if (player.getAbilities().instabuild && player.getInventory().contains(stack)) {
             return; // It was never taken from them.
         }
         // A full creative inventory swallows what it is given.
-        boolean swallows = player.hasInfiniteMaterials() && player.getInventory().getFreeSlot() < 0;
+        boolean swallows = player.getAbilities().instabuild && player.getInventory().getFreeSlot() < 0;
         if (swallows || !player.getInventory().add(stack)) {
             player.drop(stack, false);
         }
@@ -144,7 +144,7 @@ public final class MatLogic implements StationLogic {
             return;
         }
         MatRecipes.Work work = found.get();
-        ItemStack pin = RollingPins.find(player, work.recipe().value().getTool());
+        ItemStack pin = RollingPins.find(player, work.recipe().getTool());
         if (pin.isEmpty()) {
             refuse(station, player, "need_pin");
             return;
@@ -165,7 +165,7 @@ public final class MatLogic implements StationLogic {
         made.forEach(item -> show(station, player, item, now));
         if (work.left() == 1) {
             int count = made.stream().map(ItemEntity::getItem).filter(stack -> stack.is(work.result().getItem())).mapToInt(ItemStack::getCount).sum();
-            effect(station, MatStation.EFFECT_DONE, player, work.result().copyWithCount(Math.clamp(count, 1, MOST_IN_ONE_STACK)));
+            effect(station, MatStation.EFFECT_DONE, player, work.result().copyWithCount(Mth.clamp(count, 1, MOST_IN_ONE_STACK)));
         }
         if (pin.isEmpty()) {
             // Last, or the line about the finished dish would replace it at once.
@@ -190,8 +190,8 @@ public final class MatLogic implements StationLogic {
 
     /** Lays a whole recipe on the mat, or nothing at all when a part of it is missing. */
     private void fill(StationContext station, Player player, BakingMatBlockEntityImpl mat, ResourceLocation id) {
-        RecipeHolder<BakingMatRecipeImpl> recipe =
-                MatRecipes.all(station.level()).stream().filter(one -> one.id().equals(id)).findFirst().orElse(null);
+        BakingMatRecipeImpl recipe =
+                MatRecipes.all(station.level()).stream().filter(one -> one.getId().equals(id)).findFirst().orElse(null);
         if (recipe == null) {
             return;
         }
@@ -202,7 +202,7 @@ public final class MatLogic implements StationLogic {
         while (!MatRecipes.isBare(mat)) {
             give(player, mat.removeItem().copy());
         }
-        List<ItemStack> pieces = gather(player.getInventory().items, recipe.value().getIngredients(), player.hasInfiniteMaterials());
+        List<ItemStack> pieces = gather(player.getInventory().items, recipe.getIngredients(), player.getAbilities().instabuild);
         if (pieces.isEmpty()) {
             refuse(station, player, "missing");
             return;
@@ -258,7 +258,7 @@ public final class MatLogic implements StationLogic {
     private static void effect(StationContext station, ResourceLocation effect, Player player, ItemStack stack) {
         CompoundTag data = new CompoundTag();
         data.putUUID(MatStation.PLAYER, player.getUUID());
-        data.put(MatStation.STACK, stack.save(station.level().registryAccess()));
+        data.put(MatStation.STACK, stack.save(new CompoundTag()));
         station.effect(effect, null, data);
     }
 

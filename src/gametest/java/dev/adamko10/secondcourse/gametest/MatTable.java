@@ -26,12 +26,12 @@ final class MatTable {
 
     MatTable(GameTestHelper helper) {
         this.helper = helper;
-        helper.setBlock(TABLE, BuiltInRegistries.BLOCK.get(ResourceLocation.parse("ubesdelight:baking_mat_bamboo")));
+        helper.setBlock(TABLE, BuiltInRegistries.BLOCK.get(new ResourceLocation("ubesdelight:baking_mat_bamboo")));
         pos = helper.absolutePos(TABLE);
     }
 
     static Item item(String id) {
-        return BuiltInRegistries.ITEM.getOptional(ResourceLocation.parse(id)).orElseThrow(() -> new IllegalArgumentException("No item " + id));
+        return BuiltInRegistries.ITEM.getOptional(new ResourceLocation(id)).orElseThrow(() -> new IllegalArgumentException("No item " + id));
     }
 
     static ItemStack pin() {
@@ -86,7 +86,7 @@ final class MatTable {
 
     /** What a hopper under the mat does to its first place. */
     ItemStack drainFirstPlace() {
-        return mat().getInventory().extractItem(0, 1, false);
+        return mat().getInventory().removeItem(0, 1);
     }
 
     int lying() {
@@ -123,18 +123,18 @@ final class MatTable {
         List<String> wrong = new ArrayList<>();
         for (var recipe : MatRecipes.all(helper.getLevel())) {
             mat().clearInventory();
-            for (var ingredient : recipe.value().getIngredients()) {
+            for (var ingredient : recipe.getIngredients()) {
                 ItemStack piece = ingredient.getItems()[0].copy();
                 if (!MatRecipes.isIngredient(helper.getLevel(), piece)) {
-                    wrong.add(recipe.id() + " needs " + piece);
+                    wrong.add(recipe.getId() + " needs " + piece);
                 }
                 mat().addItem(piece);
             }
             var work = MatRecipes.work(helper.getLevel(), mat(), null);
-            boolean right = work.isPresent() && ItemStack.isSameItem(work.get().result(), recipe.value().getResultList().getFirst())
-                    && work.get().left() == recipe.value().getProcessStages().size() + 1;
+            boolean right = work.isPresent() && ItemStack.isSameItem(work.get().result(), recipe.getResultList().get(0))
+                    && work.get().left() == recipe.getProcessStages().size() + 1;
             if (!right) {
-                wrong.add(recipe.id().toString());
+                wrong.add(recipe.getId().toString());
             }
         }
         mat().clearInventory();

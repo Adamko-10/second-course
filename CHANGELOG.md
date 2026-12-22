@@ -4,9 +4,10 @@
 
 Second Course is made new from the start.
 
-### On Fabric 1.21.1
-- The same as on NeoForge. The settings open from Mod Menu, if you have it; it is not needed.
-- Needs Farmer's Delight Refabricated 3.3.6, Hands-On Delight 1.10.1, Diegesis 1.0.0-beta.28 and Fabric API 0.116.2, or newer.
+### On Fabric 1.20.1
+- The same as on NeoForge 1.21.1. The settings open from Mod Menu, if you have it; it is not needed.
+- Farmer's Delight Refabricated 2.5.8 does not cut the vanilla cake with a normal click of a knife. At the station it works.
+- Needs Farmer's Delight Refabricated 2.5.8, Hands-On Delight 1.9.1, Diegesis 1.0.0-beta.28 and Fabric API 0.92.8, or newer.
 - With Ube's Delight, 0.4.16 or newer.
 
 ### New
@@ -18,7 +19,7 @@ Second Course is made new from the start.
 ### Changed
 - Baking mat: written new. You see what you will get and how many rolls are left.
 - Later versions of the mods it needs are no longer locked out.
-- The mod has a new id (`second_course`). Remove the old file (0.1.0) before you put this one in.
+- The mod has a new id (`second_course`).
 
 ### Known limits
 - Cakes of other mods, candle cakes and Ube's Delight's own feasts keep their normal use.

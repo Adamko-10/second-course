@@ -33,7 +33,7 @@ public final class SecondCourseClient implements ClientModInitializer {
                 SecondCourseConfig.use(SecondCourseConfig.Switches.ALL_OFF);
             }
         });
-        ClientPlayNetworking.registerGlobalReceiver(ConfigSync.TYPE, (payload, context) -> SecondCourseConfig.use(payload.switches()));
+        ClientPlayNetworking.registerGlobalReceiver(ConfigSync.TYPE, (packet, player, sender) -> SecondCourseConfig.use(packet.switches()));
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> SecondCourseConfig.load());
     }
 }

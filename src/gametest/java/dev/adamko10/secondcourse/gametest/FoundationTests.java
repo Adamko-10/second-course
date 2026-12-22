@@ -31,7 +31,7 @@ public final class FoundationTests implements FabricGameTest {
     /** With Hands-On Delight's own cutting board, so a failure here is one of the test's setting, not of our stations. */
     @GameTest(template = PLATFORM)
     public static void testPlayerOpensStation(GameTestHelper helper) {
-        helper.setBlock(TABLE, BuiltInRegistries.BLOCK.get(ResourceLocation.parse("farmersdelight:cutting_board")));
+        helper.setBlock(TABLE, BuiltInRegistries.BLOCK.get(new ResourceLocation("farmersdelight:cutting_board")));
         FakePlayer player = TestPlayers.at(helper, TABLE);
         helper.assertTrue(TestStations.open(player, helper.absolutePos(TABLE)), "The cutting board did not open");
         helper.assertTrue(Diegesis.activeStation(helper.getLevel(), helper.absolutePos(TABLE)).isPresent(), "Nothing is open");

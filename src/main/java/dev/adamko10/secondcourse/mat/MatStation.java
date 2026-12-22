@@ -49,7 +49,7 @@ public final class MatStation {
     public static final String WHY = "why";
 
     private static final Supplier<Block> BAKING_MAT =
-            () -> BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath("ubesdelight", "baking_mat_bamboo"));
+            () -> BuiltInRegistries.BLOCK.get(new ResourceLocation("ubesdelight", "baking_mat_bamboo"));
 
     public static final StationType TYPE = Diegesis.station(ID)
             .block(BAKING_MAT)

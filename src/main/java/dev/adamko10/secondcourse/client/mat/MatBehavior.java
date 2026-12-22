@@ -20,7 +20,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.RecipeHolder;
 import org.joml.Vector3f;
 
 /**
@@ -57,7 +56,7 @@ public final class MatBehavior implements StationBehavior {
     private List<ItemStack> lying = List.of();
     private boolean rolling;
     private MatRecipes.Work work;
-    private RecipeHolder<BakingMatRecipeImpl> lastRecipe;
+    private BakingMatRecipeImpl lastRecipe;
 
     private float clock;
     private boolean pressed;
@@ -125,7 +124,7 @@ public final class MatBehavior implements StationBehavior {
         BakingMatBlockEntityImpl mat = MatStation.matAt(view.level(), view.pos());
         List<ItemStack> now = mat == null ? List.of() : MatRecipes.contents(mat);
         boolean nowRolling = mat != null && MatRecipes.isRolling(mat);
-        if (nowRolling == rolling && ItemStack.listMatches(now, lying)) {
+        if (nowRolling == rolling && same(now, lying)) {
             return false;
         }
         lying = now.stream().map(ItemStack::copy).toList();
@@ -133,6 +132,18 @@ public final class MatBehavior implements StationBehavior {
         work = mat == null ? null : MatRecipes.work(view.level(), mat, lastRecipe).orElse(null);
         if (work != null) {
             lastRecipe = work.recipe();
+        }
+        return true;
+    }
+
+    private static boolean same(List<ItemStack> now, List<ItemStack> before) {
+        if (now.size() != before.size()) {
+            return false;
+        }
+        for (int i = 0; i < now.size(); i++) {
+            if (!ItemStack.matches(now.get(i), before.get(i))) {
+                return false;
+            }
         }
         return true;
     }
@@ -242,7 +253,7 @@ public final class MatBehavior implements StationBehavior {
             return ItemStack.EMPTY;
         }
         if (work != null) {
-            return RollingPins.find(player, work.recipe().value().getTool());
+            return RollingPins.find(player, work.recipe().getTool());
         }
         return player.getInventory().items.stream().filter(RollingPins::isPin).findFirst()
                 .orElseGet(() -> RollingPins.isPin(player.getOffhandItem()) ? player.getOffhandItem() : ItemStack.EMPTY);
@@ -378,7 +389,7 @@ public final class MatBehavior implements StationBehavior {
         }
         Player player = Minecraft.getInstance().player;
         boolean mine = player != null && player.getUUID().equals(data.getUUID(MatStation.PLAYER));
-        ItemStack stack = ItemStack.parseOptional(view.level().registryAccess(), data.getCompound(MatStation.STACK));
+        ItemStack stack = ItemStack.of(data.getCompound(MatStation.STACK));
         if (MatStation.EFFECT_ROLLED.equals(effect)) {
             if (!mine && !pressed && sweep < 0) {
                 pin.show(stack);

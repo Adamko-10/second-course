@@ -3,7 +3,6 @@ package dev.adamko10.secondcourse.feast;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -92,11 +91,7 @@ public final class FeastServing {
         int hand = player.getInventory().selected;
         trade(player, hand, from);
         try {
-            ItemInteractionResult result = before.useItemOn(player.getMainHandItem(), level, player, InteractionHand.MAIN_HAND, hit);
-            // The game's own second step, for a feast that serves there.
-            if (result == ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION) {
-                before.useWithoutItem(level, player, hit);
-            }
+            before.use(level, player, InteractionHand.MAIN_HAND, hit);
         } finally {
             trade(player, hand, from);
         }

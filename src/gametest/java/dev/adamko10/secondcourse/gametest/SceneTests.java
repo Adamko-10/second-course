@@ -41,7 +41,7 @@ public final class SceneTests implements FabricGameTest {
                 DataResult<SceneDefinition> scene = NodeTemplates.expand(json, id -> null)
                         .flatMap(expanded -> SceneDefinition.CODEC.parse(JsonOps.INSTANCE, expanded));
                 helper.assertTrue(scene.error().isEmpty(), "The scene " + name + " is broken: " + scene.error());
-                return scene.getOrThrow();
+                return scene.result().orElseThrow();
             }
         }
     }

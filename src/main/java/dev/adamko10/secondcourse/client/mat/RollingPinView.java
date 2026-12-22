@@ -30,7 +30,7 @@ final class RollingPinView {
 
     private static final ResourceLocation MESH = SecondCourse.id("rolling_pin");
     private static final String UBES_DELIGHT = "ubesdelight";
-    private static final ResourceLocation WOOD = ResourceLocation.fromNamespaceAndPath(UBES_DELIGHT, "item/rolling_pin_wood_3d");
+    private static final ResourceLocation WOOD = new ResourceLocation(UBES_DELIGHT, "item/rolling_pin_wood_3d");
 
     private final StationView view;
     private ResourceLocation texture;
