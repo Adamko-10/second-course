@@ -1,5 +1,6 @@
 package dev.adamko10.secondcourse.slice;
 
+import net.minecraft.util.Prediction;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -57,7 +58,7 @@ public final class Knives {
             ItemStack received = inventory.getItem(hand);
             inventory.setItem(hand, held);
             if (!received.isEmpty()) {
-                inventory.placeItemBackInInventory(received);
+                inventory.placeItemBackInInventory(received, Prediction.SERVER_ONLY);
             }
         }
     }

@@ -1,6 +1,7 @@
 package dev.adamko10.secondcourse.client.slice;
 
 import chefmooon.ubesdelight.common.block.entity.BakingMatBlockEntity;
+import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.logging.LogUtils;
 import com.pockyl.diegesis.impl.client.focus.FocusScreen;
 import com.pockyl.diegesis.impl.client.focus.Projector;
@@ -309,7 +310,7 @@ public final class PictureScript implements ClientModInitializer {
     }
 
     private static MouseButtonEvent leftButton() {
-        return new MouseButtonEvent(FocusScreen.forcedMouse[0], FocusScreen.forcedMouse[1], new MouseButtonInfo(0, 0));
+        return new MouseButtonEvent(FocusScreen.forcedMouse[0], FocusScreen.forcedMouse[1], new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0));
     }
 
     private void point(BlockPos pos, float x, float y, float z) {
