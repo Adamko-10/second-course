@@ -19,7 +19,7 @@ final class Knife {
     private static final float SNAP = 2.5F;
     /** The edge goes this deep at once, and at most so deep that the back of the blade and the handle are still seen. */
     private static final float FIRST_BITE = 0.8F;
-    private static final float DEEPEST = 1.6F;
+    private static final float DEEPEST = 1.2F;
     /** Never lower than this over the table. */
     private static final float OVER_TABLE = 0.4F;
     /** The knife cuts from this depth on. */

@@ -119,7 +119,7 @@ tasks.named('runShots') {
         if (games.contains('javaw.exe')) throw new GradleException('A game is running: no pictures now')
         def system = java.lang.management.ManagementFactory.getPlatformMXBean(com.sun.management.OperatingSystemMXBean)
         def needed = 4.3 * 1024 * 1024 * 1024
-        for (int i = 0; i < 40 && system.freeMemorySize < needed; i++) sleep(10000)
+        for (int i = 0; i < 6 && system.freeMemorySize < needed; i++) sleep(10000)
         println "Free memory: ${system.freeMemorySize >> 20} MB"
         if (system.freeMemorySize < needed) throw new GradleException('Not enough free memory for the picture client')
         file('run/shots').mkdirs()
