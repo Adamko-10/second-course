@@ -16,6 +16,10 @@ repositories {
         url = 'https://maven.terraformersmc.com/releases/'
         content { includeGroup 'com.terraformersmc' }
     }
+    maven {
+        url = 'https://api.modrinth.com/maven'
+        content { includeGroup 'maven.modrinth' }
+    }
 }
 
 sourceSets {
@@ -43,6 +47,10 @@ def required = [
         "curse.maven:farmers-delight-refabricated-993166:${farmers_delight_file}"
 ]
 
+// The same jar on an older server it allows: -PtestOn=26.4 plays the server tests there, with the oldest Fabric API we ask for.
+def testOn = providers.gradleProperty('testOn').getOrElse(minecraft_version)
+def tested_fabric_api = testOn == minecraft_version ? fabric_api_version : "${fabric_api_min_version}+${testOn}"
+
 // Minecraft 26.x is not obfuscated: no mappings and no remapping, other mods are plain dependencies and the jar task builds the release.
 dependencies {
     minecraft "com.mojang:minecraft:${minecraft_version}"
@@ -54,12 +62,14 @@ dependencies {
     compileOnly("com.terraformersmc:modmenu:${mod_menu_version}") { transitive = false }
 
     required.each { playedMods it }
-    playedMods "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+    playedMods "net.fabricmc.fabric-api:fabric-api:${tested_fabric_api}"
     // Not inside the fabric-api jar: the module that runs the tests.
-    testedMods fabricApi.module('fabric-gametest-api-v1', fabric_api_version)
+    testedMods fabricApi.module('fabric-gametest-api-v1', tested_fabric_api)
     if (!providers.gradleProperty('withoutUbes').isPresent()) {
         runtimeOnly ubesDelight
         playedMods ubesDelight
+        // The MidnightLib inside Ube's Delight 0.4.16 (1.10.0) stops every dedicated server on 26.4; the game takes the newer one.
+        playedMods "maven.modrinth:midnightlib:${midnightlib_version}"
     }
 }
 
@@ -76,7 +86,7 @@ tasks.withType(JavaCompile).configureEach {
 tasks.named('processResources') {
     def versions = [
             modVersion      : mod_version,
-            minecraftVersion: minecraft_version,
+            minecraftRange  : minecraft_range,
             loaderVersion   : fabric_loader_min_version,
             fabricApiVersion: fabric_api_min_version
     ]
@@ -107,6 +117,7 @@ def shotsJar = helperMod('shots')
 tasks.register('runGameTestServer', net.fabricmc.loom.task.prod.ServerProductionRunTask) {
     mods.from(tasks.named('jar'), testsJar, configurations.playedMods, configurations.testedMods)
     installerVersion = '1.1.0'
+    minecraftVersion = testOn
     jvmArgs.add('-Dfabric-api.gametest')
     runDir = file('run/gametest')
     def serverLog = file('run/gametest/logs/latest.log')
@@ -144,7 +155,7 @@ tasks.register('runShots', net.fabricmc.loom.task.prod.ClientProductionRunTask) 
         if (system.freeMemorySize < needed) throw new GradleException('Not enough free memory for the picture client')
         file('run/shots').mkdirs()
         file('run/shots/options.txt').text = [
-                'version:5023', 'renderDistance:4', 'simulationDistance:5', 'soundCategory_master:0.0', 'pauseOnLostFocus:false',
+                'version:5141', 'renderDistance:4', 'simulationDistance:5', 'soundCategory_master:0.0', 'pauseOnLostFocus:false',
                 'onboardAccessibility:false', 'skipMultiplayerWarning:true', 'tutorialStep:none', 'narrator:0', 'maxFps:60',
                 'graphicsMode:1', 'fullscreen:false', 'renderClouds:"false"'].join('\n') + '\n'
     }

@@ -16,17 +16,17 @@
   "depends": {
     "fabricloader": ">=${loaderVersion}",
     "fabric-api": ">=${fabricApiVersion}",
-    "minecraft": "${minecraftVersion}",
+    "minecraft": "${minecraftRange}",
     "java": ">=25",
-    "farmersdelight": ">=26.3-3.6.30",
-    "diegesis": ">=1.0.0-beta.28",
-    "handson_delight": ">=1.9.1"
+    "farmersdelight": ">=26.4-3.6.32",
+    "diegesis": ">=1.0.0-beta.29",
+    "handson_delight": ">=1.9.2"
   },
   "suggests": {
     "ubesdelight": "*"
   },
   "breaks": {
     "handson_bridges": "*",
-    "ubesdelight": "<0.4.15"
+    "ubesdelight": "<0.4.16"
   }
 }

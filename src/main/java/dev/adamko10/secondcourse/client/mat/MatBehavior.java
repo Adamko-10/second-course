@@ -202,7 +202,7 @@ public final class MatBehavior implements StationBehavior {
     }
 
     private void followCursor(StationView view) {
-        view.cursorOn(RollingPinView.DOWN).ifPresent(point -> cursorZ = Mth.clamp(point.z, RollingPinView.NEAR, RollingPinView.FAR));
+        view.cursorOn(RollingPinView.DOWN).ifPresent(point -> cursorZ = Math.clamp(point.z, RollingPinView.NEAR, RollingPinView.FAR));
     }
 
     /** A roll by itself: a click of this player, or the roll of another one. */
@@ -210,7 +210,7 @@ public final class MatBehavior implements StationBehavior {
         float before = sweep;
         sweep += seconds;
         float half = SWEEP_SECONDS / 2;
-        float way = Mth.sin(Mth.clamp(sweep / SWEEP_SECONDS, 0, 1) * Mth.PI);
+        float way = Mth.sin(Math.clamp(sweep / SWEEP_SECONDS, 0, 1) * Mth.PI);
         pin.press(Mth.lerp(way, RollingPinView.NEAR, RollingPinView.FAR), seconds);
         if (sweepCounts && before < half && sweep >= half) {
             sendRoll(view);
@@ -284,7 +284,7 @@ public final class MatBehavior implements StationBehavior {
                     pressedAt = clock;
                     soundWay = 0;
                     gesture.begin(cursorZ);
-                    view.playSound(SoundEvents.BAMBOO_HIT, MAT, 0.35F, 0.8F);
+                    view.playSound(SoundEvents.BAMBOO.hitSound().orElseThrow().value(), MAT, 0.35F, 0.8F);
                 }
             }
             case MOVE -> {
@@ -308,7 +308,7 @@ public final class MatBehavior implements StationBehavior {
         boolean stroke = gesture.moveTo(cursorZ);
         if (gesture.travelled() - soundWay > SOUND_EVERY) {
             soundWay = gesture.travelled();
-            view.playSound(SoundEvents.WOOL_STEP, MAT, 0.25F, 1.2F);
+            view.playSound(SoundEvents.WOOL.stepSound().orElseThrow().value(), MAT, 0.25F, 1.2F);
         }
         if (stroke && work != null && clock >= nextRollAt) {
             sendRoll(view);

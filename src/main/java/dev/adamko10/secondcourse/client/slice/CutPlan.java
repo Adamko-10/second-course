@@ -47,7 +47,7 @@ record CutPlan(Pastry pastry, List<Mark> marks, float top, Vector3f middle, Vect
         /** How far along the mark the point nearest to {@code point} is, seen from above. */
         float along(Vector3f point) {
             Vector3f way = new Vector3f(to).sub(from).normalize();
-            return Mth.clamp((point.x - from.x) * way.x + (point.z - from.z) * way.z, 0, length());
+            return Math.clamp((point.x - from.x) * way.x + (point.z - from.z) * way.z, 0, length());
         }
 
         float distance(Vector3f point) {

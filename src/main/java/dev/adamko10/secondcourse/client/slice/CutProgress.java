@@ -2,7 +2,6 @@ package dev.adamko10.secondcourse.client.slice;
 
 import java.util.Arrays;
 import java.util.List;
-import net.minecraft.util.Mth;
 import org.joml.Vector3f;
 
 /** How much of each mark the knife has gone over. The knife may saw back and forth, stop, and go on later. */
@@ -54,7 +53,7 @@ final class CutProgress {
     }
 
     float share(int index) {
-        return Float.isNaN(from[index]) ? 0 : Mth.clamp((to[index] - from[index]) / marks.get(index).length(), 0, 1);
+        return Float.isNaN(from[index]) ? 0 : Math.clamp((to[index] - from[index]) / marks.get(index).length(), 0, 1);
     }
 
     boolean isDone(int index) {

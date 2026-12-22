@@ -81,7 +81,7 @@ final class ServingHand {
             return;
         }
         if (visible) {
-            at.lerp(cursor, Mth.clamp(dt * FOLLOW, 0, 1));
+            at.lerp(cursor, Math.clamp(dt * FOLLOW, 0, 1));
         } else {
             at.set(cursor);
         }
@@ -108,7 +108,7 @@ final class ServingHand {
     }
 
     private void draw(StationView view, Item item, int tint) {
-        float down = dip == NO_DIP ? 0 : Mth.sin(Mth.PI * Mth.clamp(dip / DIP_SECONDS, 0, 1));
+        float down = dip == NO_DIP ? 0 : Mth.sin(Mth.PI * Math.clamp(dip / DIP_SECONDS, 0, 1));
         view.node(NODE).ifPresent(node -> {
             if (item != drawn || tint != drawnTint) {
                 node.setVisual(Visual.ofItem(item).withAnchor(PortionRow.ITEM_MIDDLE).withTint(tint));
