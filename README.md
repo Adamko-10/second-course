@@ -1,5 +1,7 @@
 # Hands-On Delight Addition: Second Course
 
+💬 Join my Discord server for leaks and news about my mods: https://discord.gg/9QCUsCKyFf
+
 Hands-On Delight lets you cook by hand. Second Course is what comes after: you serve by hand.
 
 ## What you can do
