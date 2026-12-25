@@ -4,7 +4,8 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 
 /**
  * One switch per station. The stations are always registered and ask here each time a player uses a block, because the config is
- * read only after registration; so a change also works without a restart. The server decides for everybody.
+ * read only after registration; so a change also works without a restart. The server decides for everybody, but NeoForge tells the
+ * players only when they join: whoever is on a dedicated server during a change has to join again.
  */
 public final class SecondCourseConfig {
     private static final ModConfigSpec.BooleanValue MAT;
@@ -30,14 +31,22 @@ public final class SecondCourseConfig {
     }
 
     public static boolean mat() {
-        return MAT.get();
+        return isOn(MAT);
     }
 
     public static boolean feast() {
-        return FEAST.get();
+        return isOn(FEAST);
     }
 
     public static boolean slice() {
-        return SLICE.get();
+        return isOn(SLICE);
+    }
+
+    /**
+     * A server without this mod sends its players no settings, and asking for them would throw, in the middle of a click. Such a
+     * server has no stations: every block keeps its own use.
+     */
+    private static boolean isOn(ModConfigSpec.BooleanValue station) {
+        return SPEC.isLoaded() && station.get();
     }
 }

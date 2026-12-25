@@ -80,6 +80,20 @@ public final class MatTests {
     }
 
     @GameTest(template = FoundationTests.PLATFORM)
+    public static void matReadsRecipesAnewAfterAReload(GameTestHelper outer) {
+        withUbes(outer, helper -> {
+            MatTable table = new MatTable(helper);
+            FakePlayer cook = table.cook(new ItemStack(Items.WHEAT, 3));
+            for (int i = 0; i < 3; i++) {
+                table.put(cook, 1);
+            }
+            helper.assertTrue(table.worksWithReloadedRecipe(), "The recipe from before the reload is still used");
+            helper.assertTrue(table.noticesReload(), "The recipe book would not notice a reload");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = FoundationTests.PLATFORM)
     public static void matBreadTakesOneRoll(GameTestHelper outer) {
         withUbes(outer, helper -> {
             MatTable table = new MatTable(helper);
@@ -249,6 +263,33 @@ public final class MatTests {
         });
     }
 
+    /** In creative mode a full inventory swallows what it is given: the bread must wait for room. */
+    @GameTest(template = FoundationTests.PLATFORM)
+    public static void matKeepsTheBreadForAFullCreativePlayer(GameTestHelper outer) {
+        withUbes(outer, helper -> {
+            MatTable table = new MatTable(helper);
+            FakePlayer cook = table.cook(new ItemStack(Items.WHEAT, 3), MatTable.pin());
+            cook.setGameMode(GameType.CREATIVE);
+            for (int i = 0; i < 3; i++) {
+                table.put(cook, 1);
+            }
+            cook.getInventory().setItem(0, new ItemStack(Items.COBBLESTONE, 64));
+            fillWithStones(cook, 3);
+            table.roll(cook);
+            helper.runAfterDelay(HANDED_OVER, () -> {
+                int bread = table.dropped(Items.BREAD);
+                helper.assertTrue(bread == 1 || bread == 2, "The bread that does not fit stays in the world, got " + bread);
+                cook.getInventory().setItem(0, ItemStack.EMPTY);
+            });
+            helper.runAfterDelay(HANDED_OVER + NEXT_ROLL, () -> {
+                int bread = cook.getInventory().countItem(Items.BREAD);
+                helper.assertTrue(bread == 1 || bread == 2, "The bread comes as soon as there is room, got " + bread);
+                check(helper, table.dropped(Items.BREAD), 0, "bread left lying");
+                helper.succeed();
+            });
+        });
+    }
+
     @GameTest(template = FoundationTests.PLATFORM)
     public static void matGivesTheBucketBack(GameTestHelper outer) {
         withUbes(outer, helper -> {
@@ -304,17 +345,22 @@ public final class MatTests {
         withUbes(outer, helper -> {
             MatTable table = new MatTable(helper);
             FakePlayer cook = table.cook(new ItemStack(Items.WHEAT, 3), MatTable.pin());
-            FakePlayer other = table.cook(new ItemStack(Items.EGG, 1));
+            FakePlayer other = table.cook(new ItemStack(Items.EGG, 1), new ItemStack(Items.WHEAT, 1));
             cook.setGameMode(GameType.CREATIVE);
             table.put(cook, 1);
             table.put(cook, 1);
             check(helper, cook.getInventory().countItem(Items.WHEAT), 3, "wheat of a creative player");
             table.take(cook);
-            check(helper, cook.getInventory().countItem(Items.WHEAT), 3, "wheat of a creative player after taking one back");
-            // What somebody else laid down is really given.
+            check(helper, cook.getInventory().countItem(Items.WHEAT), 4, "wheat of a creative player after taking one back");
+            // What somebody else laid down is really given, also when the creative player has the same already.
             table.put(other, 1);
             table.take(cook);
             check(helper, table.everywhere(Items.EGG, cook, other), 1, "eggs in all");
+            table.put(other, 2);
+            int wheat = table.everywhere(Items.WHEAT, cook, other);
+            table.take(cook);
+            check(helper, table.lying(), 1, "wheat on the mat after taking the other player's");
+            check(helper, table.everywhere(Items.WHEAT, cook, other), wheat, "wheat in all after taking the other player's");
             table.put(cook, 1);
             table.put(cook, 1);
             table.roll(cook);
@@ -341,6 +387,36 @@ public final class MatTests {
             check(helper, table.lying(), 0, "things laid with some missing");
             check(helper, cook.getInventory().countItem(Items.WHEAT), 4, "wheat given back");
             check(helper, cook.getInventory().countItem(Items.EGG), 1, "eggs given back");
+            helper.succeed();
+        });
+    }
+
+    /** What already lies on the mat needs no room in the inventory to be laid again. */
+    @GameTest(template = FoundationTests.PLATFORM)
+    public static void matBookUsesWhatLiesThereWithAFullInventory(GameTestHelper outer) {
+        withUbes(outer, helper -> {
+            MatTable table = new MatTable(helper);
+            FakePlayer cook = table.cook(new ItemStack(Items.WHEAT, 3));
+            for (int i = 0; i < 3; i++) {
+                table.put(cook, 1);
+            }
+            fillWithStones(cook, 0);
+            table.fill(cook, "ubesdelight:baking_mat/bread_from_baking_mat");
+            check(helper, table.lying(), 3, "wheat laid again for bread");
+            check(helper, table.dropped(Items.WHEAT), 0, "wheat on the floor");
+            // Two wheat stay, the egg's place is free for the third.
+            cook.getInventory().setItem(1, new ItemStack(Items.EGG));
+            table.fill(cook, "ubesdelight:baking_mat/raw_pasta_from_egg_from_baking_mat");
+            check(helper, table.lying(), 3, "things laid for pasta");
+            check(helper, cook.getInventory().countItem(Items.EGG), 0, "eggs left");
+            check(helper, cook.getInventory().countItem(Items.WHEAT), 1, "wheat given back");
+            check(helper, table.everywhere(Items.WHEAT, cook), 3, "wheat in all");
+            // A creative player's own wheat never runs out, what lay on the mat is still laid only once.
+            cook.setGameMode(GameType.CREATIVE);
+            table.fill(cook, "ubesdelight:baking_mat/bread_from_baking_mat");
+            check(helper, table.lying(), 3, "wheat laid by a creative player");
+            check(helper, table.everywhere(Items.EGG, cook), 1, "eggs in all");
+            check(helper, cook.getInventory().countItem(Items.WHEAT), 1, "wheat a creative player keeps");
             helper.succeed();
         });
     }

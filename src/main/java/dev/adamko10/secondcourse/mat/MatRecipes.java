@@ -7,6 +7,7 @@ import com.chefmooon.ubesdelight.common.registry.neoforge.UbesDelightRecipeTypes
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -29,6 +30,19 @@ public final class MatRecipes {
 
     public static List<RecipeHolder<BakingMatRecipeImpl>> all(Level level) {
         return level.getRecipeManager().getAllRecipesFor(UbesDelightRecipeTypesImpl.BAKING_MAT.get());
+    }
+
+    /** Whether both hold the very same recipes. A recipe that /reload changed still equals its old self, because only the names count. */
+    public static boolean areSame(List<? extends RecipeHolder<?>> some, List<? extends RecipeHolder<?>> others) {
+        if (some.size() != others.size()) {
+            return false;
+        }
+        for (int i = 0; i < some.size(); i++) {
+            if (some.get(i) != others.get(i)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /** Half-rolled dough lies on the mat: the mat then neither takes nor gives anything until it is done. */
@@ -55,8 +69,10 @@ public final class MatRecipes {
         if (isBare(mat)) {
             return Optional.empty();
         }
+        // By its name, not the recipe itself: after /reload that would still be the old one, and it would match first.
+        ResourceLocation lastId = last == null ? null : last.id();
         return level.getRecipeManager()
-                .getRecipeFor(UbesDelightRecipeTypesImpl.BAKING_MAT.get(), new RecipeWrapper(mat.getInventory()), level, last)
+                .getRecipeFor(UbesDelightRecipeTypesImpl.BAKING_MAT.get(), new RecipeWrapper(mat.getInventory()), level, lastId)
                 .filter(recipe -> !recipe.value().getResultList().isEmpty())
                 .map(recipe -> new Work(recipe, recipe.value().getResultList().getFirst().copy(), rollsLeft(recipe.value(), mat)));
     }

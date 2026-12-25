@@ -14,6 +14,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.common.util.FakePlayer;
 
@@ -139,6 +140,20 @@ final class MatTable {
         }
         mat().clearInventory();
         return wrong;
+    }
+
+    /** Whether the mat works with the recipe as it is now, although the last roll still knew it from before a reload. */
+    boolean worksWithReloadedRecipe() {
+        var now = MatRecipes.work(helper.getLevel(), mat(), null).orElseThrow().recipe();
+        var old = new RecipeHolder<>(now.id(), now.value());
+        return MatRecipes.work(helper.getLevel(), mat(), old).orElseThrow().recipe() == now;
+    }
+
+    /** Whether a reload is noticed: it makes every recipe anew, under the same name. */
+    boolean noticesReload() {
+        var now = MatRecipes.all(helper.getLevel());
+        var reloaded = now.stream().map(recipe -> new RecipeHolder<>(recipe.id(), recipe.value())).toList();
+        return MatRecipes.areSame(now, MatRecipes.all(helper.getLevel())) && !MatRecipes.areSame(now, reloaded);
     }
 
     int recipes() {

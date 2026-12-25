@@ -52,9 +52,10 @@ final class CakeClicks {
 
     /**
      * On the server Diegesis fires the event only to ask whether the player may use the block, always at the block's exact middle.
-     * A real click there is one that opened no station, and it stays Farmer's Delight's.
+     * A real click there is one that opened no station, and it stays Farmer's Delight's. So does that of a machine: straight from
+     * above it hits the top of a cake just there, and it can open no station.
      */
     private static boolean isQuestion(PlayerInteractEvent.RightClickBlock event) {
-        return event.getHitVec().getLocation().equals(Vec3.atCenterOf(event.getPos()));
+        return !event.getEntity().isFakePlayer() && event.getHitVec().getLocation().equals(Vec3.atCenterOf(event.getPos()));
     }
 }
