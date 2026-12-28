@@ -19,7 +19,7 @@ public final class SecondCourseClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         followServerConfig();
-        if (SecondCourse.hasUbesDelight()) {
+        if (SecondCourse.hasMat()) {
             DiegesisClient.registerBehavior(MatStation.ID, MatBehavior::new);
         }
         DiegesisClient.registerBehavior(FeastStation.ID, FeastBehavior::new);

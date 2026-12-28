@@ -14,6 +14,7 @@
       "dev.adamko10.secondcourse.gametest.FeastTests",
       "dev.adamko10.secondcourse.gametest.SliceTests",
       "dev.adamko10.secondcourse.gametest.MatTests",
+      "dev.adamko10.secondcourse.gametest.AddonDoughTests",
       "dev.adamko10.secondcourse.gametest.RollGestureTests",
       "dev.adamko10.secondcourse.client.slice.CutPlanTests"
     ]
