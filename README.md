@@ -35,9 +35,9 @@ In multiplayer the server and all players need the mod.
 
 ## Settings
 
-Each station can be switched off: `mat`, `feast` and `slice` in `second_course-server.toml`, in the folder `serverconfig` of the world,
-or in the game with Mods > Second Course > Config while you are in a world of your own. The server's settings count for everybody;
-players get them when they join.
+Each station can be switched off: `mat`, `feast` and `slice` in `second_course-server.toml`, or in the game with Mods > Second Course >
+Config while you are in a world. The server's settings count for everybody. If you change them while a dedicated server runs, players
+who are already on it have to join again: until then a station that was switched off does nothing for them.
 
 ## For pack makers
 

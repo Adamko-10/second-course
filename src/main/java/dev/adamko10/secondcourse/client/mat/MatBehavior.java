@@ -55,6 +55,7 @@ public final class MatBehavior implements StationBehavior {
 
     private List<ItemStack> lying = List.of();
     private boolean rolling;
+    private List<BakingMatRecipeImpl> recipes = List.of();
     private MatRecipes.Work work;
     private BakingMatRecipeImpl lastRecipe;
 
@@ -119,14 +120,16 @@ public final class MatBehavior implements StationBehavior {
         }
     }
 
-    /** Reads what lies on the mat. False when nothing changed since the last time. */
+    /** Reads what lies on the mat and what it makes. False when nothing changed since the last time. */
     private boolean look(StationView view) {
         BakingMatBlockEntityImpl mat = MatStation.matAt(view.level(), view.pos());
         List<ItemStack> now = mat == null ? List.of() : MatRecipes.contents(mat);
         boolean nowRolling = mat != null && MatRecipes.isRolling(mat);
-        if (nowRolling == rolling && same(now, lying)) {
+        List<BakingMatRecipeImpl> nowRecipes = MatRecipes.all(view.level());
+        if (nowRolling == rolling && same(now, lying) && MatRecipes.areSame(nowRecipes, recipes)) {
             return false;
         }
+        recipes = nowRecipes;
         lying = now.stream().map(ItemStack::copy).toList();
         rolling = nowRolling;
         work = mat == null ? null : MatRecipes.work(view.level(), mat, lastRecipe).orElse(null);
