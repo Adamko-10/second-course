@@ -3,12 +3,15 @@ package dev.adamko10.secondcourse.gametest;
 import com.pockyl.diegesis.api.Diegesis;
 import dev.adamko10.secondcourse.SecondCourse;
 import dev.adamko10.secondcourse.feast.FeastStation;
+import dev.adamko10.secondcourse.slice.Knives;
 import dev.adamko10.secondcourse.slice.SliceStation;
+import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.common.util.FakePlayer;
@@ -44,6 +47,18 @@ public final class FoundationTests {
                 assertStation(helper, "ramadandelight:" + feast, FeastStation.ID);
             }
             assertStation(helper, "ramadandelight:quiche", SliceStation.ID);
+        }
+        helper.succeed();
+    }
+
+    /** With any other knife a pie would be bitten into instead of cut. */
+    @GameTest(template = PLATFORM)
+    public static void theKnivesOfOtherModsAreKnives(GameTestHelper helper) {
+        Set<String> mods = Set.of("gobberdelight", "undergardendelight", "frenchdelight", "soldiersdelight", "tinkersdelight");
+        for (ResourceLocation id : BuiltInRegistries.ITEM.keySet()) {
+            if (mods.contains(id.getNamespace()) && id.getPath().endsWith("_knife")) {
+                helper.assertTrue(Knives.isKnife(new ItemStack(BuiltInRegistries.ITEM.get(id))), id + " is no knife");
+            }
         }
         helper.succeed();
     }

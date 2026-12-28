@@ -89,6 +89,15 @@ dependencies {
         runtimeOnly "curse.maven:rice-delight-1419951:${rice_delight_file}"
         runtimeOnly "curse.maven:new-years-delight-1451118:${new_years_delight_file}"
         runtimeOnly "curse.maven:ramadan-delight-1193532:${ramadan_delight_file}"
+        runtimeOnly "curse.maven:french-delight-1537677:${french_delight_file}"
+        runtimeOnly "curse.maven:roll-delight-1496416:${roll_delight_file}"
+        runtimeOnly "curse.maven:gobber-301700:${gobber_file}"
+        runtimeOnly "curse.maven:gobber-delight-624518:${gobber_delight_file}"
+        runtimeOnly "curse.maven:fungi-delight-1394406:${fungi_delight_file}"
+        runtimeOnly "curse.maven:christmas-delight-1134366:${christmas_delight_file}"
+        runtimeOnly "curse.maven:the-undergarden-379849:${undergarden_file}"
+        runtimeOnly "curse.maven:undergarden-delight-960662:${undergarden_delight_file}"
+        runtimeOnly "curse.maven:cheese-delight-1618865:${cheese_delight_file}"
     }
 }
 
@@ -112,7 +121,11 @@ tasks.named('jar') {
 // A server that dies while loading still ends with code 0, so Gradle alone would call that a passed test run.
 tasks.named('runGameTestServer') {
     def serverLog = file('run/gametest/logs/latest.log')
-    doFirst { serverLog.delete() }
+    doFirst {
+        serverLog.delete()
+        // A world made with other mods may not open without them.
+        project.delete('run/gametest/world')
+    }
     doLast {
         def passed = serverLog.exists() ? serverLog.text.find(/All \d+ required tests passed/) : null
         if (passed == null) throw new GradleException("The server tests did not pass or never ran: see ${serverLog}")

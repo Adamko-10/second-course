@@ -30,6 +30,12 @@ that one is used and ours steps aside. The dough recipes below work on both. Wit
 - [Rice Delight](https://www.curseforge.com/minecraft/mc-mods/rice-delight): its rolling pin works on the baking mat, and wheat dough rolls out into a tortilla wrap.
 - [New Year's Delight](https://www.curseforge.com/minecraft/mc-mods/new-years-delight-a-farmers-delight-add-on): knead soba dough on the baking mat.
 - [Ramadan Delight](https://www.curseforge.com/minecraft/mc-mods/ramadan-delight): serve bourek, knafeh and maqluba, cut the quiche, and roll bourek sheets on the baking mat.
+- [Gobber Delight](https://www.curseforge.com/minecraft/mc-mods/gobber-delight-a-farmers-delight-add-on): cut the three gooey pies.
+- [Undergarden Delight](https://www.curseforge.com/minecraft/mc-mods/undergarden-delight): cut its pies and serve the stuffed gloomgourd.
+- [Cheese Delight](https://www.curseforge.com/minecraft/mc-mods/cheese-delight-add-on-for-farmers-delight): cut the cheese wheels and the pizza. They can't be eaten from the dish.
+- [Roll Delight](https://www.curseforge.com/minecraft/mc-mods/roll-delight): take the pieces from both roll medleys by hand.
+- [Christmas Delight](https://www.curseforge.com/minecraft/mc-mods/christmas-delight): knead gingerbread dough on the baking mat.
+- [French Delight](https://www.curseforge.com/minecraft/mc-mods/french-delight): knead croissant and baguette dough on the baking mat.
 
 Sneak, or hold something else, and every block works as it always did.
 
@@ -57,7 +63,7 @@ Cakes of other mods do not open by themselves. If a knife cuts such a cake into 
 - `src/main`: the mod. One package per station: `mat`, `feast`, `slice` (both sides) and `client.mat`, `client.feast`,
   `client.slice`. Only the mat packages may name classes of Ube's Delight, and they are only loaded when it is installed.
 - `src/gametest`: automatic server tests (`gradlew runGameTestServer`, with `-PwithoutUbes` without Ube's Delight, and with
-  `-PwithoutAddons` without Rice Delight, New Year's Delight and Ramadan Delight; also with `-PnewHandsOn`, a Hands-On
+  `-PwithoutAddons` without the addons above; also with `-PnewHandsOn`, a Hands-On
   Delight that has its own baking mat).
 - `src/shots`: a scripted client that plays every station and saves pictures in `run/shots/screenshots` (`gradlew runShots`).
 - Neither of the last two is in the released jar.

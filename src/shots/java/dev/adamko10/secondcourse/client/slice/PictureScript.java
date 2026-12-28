@@ -53,7 +53,7 @@ import org.slf4j.Logger;
 public final class PictureScript {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final int TABLE_Y = -60;
-    private static final int LONGEST_RUN_SECONDS = 420;
+    private static final int LONGEST_RUN_SECONDS = 600;
     private static final int DRAG_STEPS = 12;
     private static boolean started;
 
@@ -87,6 +87,7 @@ public final class PictureScript {
             mat();
             otherDishes();
             addons();
+            stagedDishes();
             switchedOff();
             LOGGER.info("PICTURES done: {}", shots);
         } catch (Throwable t) {
@@ -177,6 +178,52 @@ public final class PictureScript {
             pause(1500);
             shot(name + "_done");
             report("addon " + dough, mat);
+            close();
+        }
+    }
+
+    /** The dishes of other mods that change from block to block, those whose mods are there: how they open, and what a cut or a click leaves. */
+    private void stagedDishes() {
+        String[] pies = {"gobberdelight:gooey_pie", "undergardendelight:blisterberry_pie", "tinkersdelight:cheesecake", "tinkersdelight:honey_pie",
+                "cheesedelight:cheese_wheel", "cheesedelight:pizza"};
+        String[] feasts = {"undergardendelight:stuffed_gloomgourd", "roll_delight:legendary_roll_medley", "roll_delight:mythical_roll_medley",
+                "unusual_delight:dragon_loaf", "unusual_delight:snow_head"};
+        for (String pie : pies) {
+            if (!BuiltInRegistries.BLOCK.containsKey(ResourceLocation.parse(pie))) {
+                continue;
+            }
+            onServer(player -> player.serverLevel().removeBlock(new BlockPos(30, TABLE_Y + 1, 0), false));
+            BlockPos pos = place(30, pie, stack("farmersdelight:iron_knife", 1));
+            String name = "staged_" + ResourceLocation.parse(pie).getPath();
+            open(pos);
+            for (int slice = 0; slice < 2; slice++) {
+                aim(pos, 0, 1, 0.5F);
+                pause(500);
+                shot(name + "_" + slice + "_open");
+                click();
+                pause(slice == 0 ? 1100 : 2600);
+                shot(name + "_" + slice + "_cut");
+                pause(1500);
+            }
+            report("staged " + pie, pos);
+            close();
+        }
+        for (String feast : feasts) {
+            if (!BuiltInRegistries.BLOCK.containsKey(ResourceLocation.parse(feast))) {
+                continue;
+            }
+            onServer(player -> player.serverLevel().removeBlock(new BlockPos(30, TABLE_Y + 1, 0), false));
+            BlockPos pos = place(30, feast, ItemStack.EMPTY);
+            give(ItemStack.EMPTY, new ItemStack(Items.BOWL, 6));
+            String name = "staged_" + ResourceLocation.parse(feast).getPath();
+            open(pos);
+            point(pos, 8, 3, 8);
+            pause(500);
+            shot(name + "_open");
+            click();
+            pause(1500);
+            shot(name + "_served");
+            report("staged " + feast, pos);
             close();
         }
     }

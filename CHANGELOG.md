@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.2.0
+
+### New
+- Gobber Delight: cut the three gooey pies.
+- Undergarden Delight: cut its pies and serve the stuffed gloomgourd. Its regalium knife now cuts pies too.
+- Cheese Delight: cut the cheese wheels and the pizza.
+- Roll Delight: take the pieces from both roll medleys by hand.
+- French Delight: knead croissant and baguette dough on the baking mat.
+- Christmas Delight: knead gingerbread dough on the baking mat.
+
 ## 1.1.0
 
 ### New

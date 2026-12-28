@@ -55,6 +55,23 @@ public final class AddonDoughTests {
         roll(helper, "ramadandelight", WOODEN_PIN, "ramadandelight:bourek_sheet", 3, "farmersdelight:wheat_dough", "minecraft:water_bucket");
     }
 
+    @GameTest(template = FoundationTests.PLATFORM)
+    public static void croissantDough(GameTestHelper helper) {
+        roll(helper, "frenchdelight", WOODEN_PIN, "frenchdelight:butter_wheat_dough", 1, "frenchdelight:butter", "farmersdelight:wheat_dough");
+    }
+
+    @GameTest(template = FoundationTests.PLATFORM)
+    public static void baguetteDough(GameTestHelper helper) {
+        roll(helper, "frenchdelight", WOODEN_PIN, "frenchdelight:long_wheat_dough", 3, "minecraft:wheat", "minecraft:wheat", "minecraft:wheat",
+                "minecraft:wheat", "minecraft:wheat", "minecraft:wheat", "minecraft:water_bucket");
+    }
+
+    @GameTest(template = FoundationTests.PLATFORM)
+    public static void gingerbreadDough(GameTestHelper helper) {
+        String mod = "farmers_delight_christmas_editon";
+        roll(helper, mod, WOODEN_PIN, mod + ":raw_gingerbread_dough", 2, "minecraft:honeycomb", "minecraft:sugar", "minecraft:wheat", "minecraft:egg");
+    }
+
     private static void roll(GameTestHelper helper, String mod, String pin, String result, int count, String... ingredients) {
         if (ModList.get().isLoaded(mod) && ModList.get().isLoaded("ubesdelight")) {
             Mat.roll(helper, pin, result, count, ingredients);

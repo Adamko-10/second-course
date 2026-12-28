@@ -9,6 +9,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.BooleanOp;
@@ -70,8 +71,10 @@ record CutPlan(Pastry pastry, List<Mark> marks, float top, Vector3f middle, Vect
     }
 
     static CutPlan of(Level level, BlockPos pos, SceneFrame frame, Pastry pastry) {
-        VoxelShape before = pastry.state().getShape(level, pos);
-        VoxelShape after = pastry.isLastSlice() ? Shapes.empty() : pastry.with(pastry.gone() + 1).state().getShape(level, pos);
+        VoxelShape before = shape(level, pos, pastry);
+        VoxelShape after = pastry.isLastSlice() ? Shapes.empty() : pastry.isWheel()
+                ? Shapes.join(before, quarter(pastry, before, pastry.gone() % QUARTERS), BooleanOp.ONLY_FIRST)
+                : shape(level, pos, pastry.with(pastry.gone() + 1));
         VoxelShape lost = Shapes.join(before, after, BooleanOp.ONLY_FIRST);
         AABB slice = lost.isEmpty() ? new AABB(0, 0, 0, 1, 1, 1) : lost.bounds();
 
@@ -87,11 +90,37 @@ record CutPlan(Pastry pastry, List<Mark> marks, float top, Vector3f middle, Vect
         }
         Vector3f away = outward.lengthSqr() < SAME ? new Vector3f(0, 0, -1) : frame.directionToScene(outward.x, 0, outward.z);
         Vector3f middle = frame.toScene(slice.getCenter().x, slice.minY, slice.getCenter().z);
-        BlockState single = pastry.with(pastry.total() - 1).state();
+        Pastry last = pastry.with(pastry.total() - 1);
         Matrix4f pose = new Matrix4f().translation(-middle.x, -middle.y, -middle.z).mul(frame.matrix())
-                .mul(moveOnto(single.getShape(level, pos), slice));
+                .mul(moveOnto(shape(level, pos, last), slice));
         float top = frame.toScene(0, slice.maxY, 0).y;
-        return new CutPlan(pastry, List.copyOf(marks), top, middle, away, single, pose);
+        return new CutPlan(pastry, List.copyOf(marks), top, middle, away, last.state(), pose);
+    }
+
+    /** What is left of the pastry. Some pies of other mods keep the outline of a whole one; what they show then tells their quarters. */
+    static VoxelShape shape(Level level, BlockPos pos, Pastry pastry) {
+        VoxelShape own = pastry.state().getShape(level, pos);
+        if (pastry.gone() == 0 || pastry.total() != QUARTERS || pastry.isWheel()
+                || Shapes.joinIsNotEmpty(own, pastry.with(0).state().getShape(level, pos), BooleanOp.NOT_SAME)) {
+            return own;
+        }
+        VoxelShape left = Shapes.empty();
+        for (int quarter = pastry.gone(); quarter < QUARTERS; quarter++) {
+            left = Shapes.or(left, quarter(pastry, own, quarter));
+        }
+        return left;
+    }
+
+    /** The quarter that is cut as number {@code index}: clockwise, beginning left of the way the pastry faces. */
+    private static VoxelShape quarter(Pastry pastry, VoxelShape whole, int index) {
+        Direction facing = pastry.state().getOptionalValue(BlockStateProperties.HORIZONTAL_FACING).orElse(Direction.NORTH);
+        int corner = (facing.get2DDataValue() + 2 + index) % QUARTERS;
+        AABB box = whole.bounds();
+        Vec3 middle = box.getCenter();
+        boolean east = corner == 1 || corner == 2;
+        boolean south = corner >= 2;
+        return Shapes.create(new AABB(east ? middle.x : box.minX, box.minY, south ? middle.z : box.minZ,
+                east ? box.maxX : middle.x, box.maxY, south ? box.maxZ : middle.z));
     }
 
     private static Mark mark(SceneFrame frame, VoxelShape before, AABB slice, Direction side) {

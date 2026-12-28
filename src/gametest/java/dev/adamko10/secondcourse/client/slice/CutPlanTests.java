@@ -1,6 +1,7 @@
 package dev.adamko10.secondcourse.client.slice;
 
 import dev.adamko10.secondcourse.SecondCourse;
+import dev.adamko10.secondcourse.StagedDish;
 import dev.adamko10.secondcourse.slice.Pastry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -8,8 +9,10 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -45,6 +48,31 @@ public final class CutPlanTests {
                             helper.assertTrue(halfGone ? mark.fromRim() && mark.toRim() : mark.fromRim() != mark.toRim(), "Wrong rim: " + mark);
                         }
                         check(helper, plan);
+                    }
+                }
+            }
+        }
+        helper.succeed();
+    }
+
+    /** The pies of other mods, some of which keep the outline of a whole one, and the wheels, which look whole all the time. */
+    @GameTest(template = PLATFORM)
+    public static void stagedPiesAreCutInQuarters(GameTestHelper helper) {
+        for (Block pie : StagedDish.pies()) {
+            StagedDish dish = StagedDish.pie(pie).orElseThrow();
+            for (Direction facing : Direction.Plane.HORIZONTAL) {
+                BlockState state = pie.defaultBlockState().trySetValue(BlockStateProperties.HORIZONTAL_FACING, facing);
+                for (int gone = 0; gone < dish.total(); gone++) {
+                    for (int side = 0; side < SIDES; side++) {
+                        CutPlan plan = plan(helper, state, gone, side);
+                        int cuts = !dish.isWheel() ? PIE_CUTS[gone] : gone < dish.total() - 1 ? 2 : 0;
+                        helper.assertTrue(plan.marks().size() == cuts, pie + " needs " + plan.marks().size() + " cuts for slice " + gone);
+                        for (CutPlan.Mark mark : plan.marks()) {
+                            helper.assertTrue(Mth.equal(mark.length(), dish.isWheel() ? 7 : 6), "Not from the middle to the rim: " + mark);
+                        }
+                        if (!dish.isWheel()) {
+                            check(helper, plan);
+                        }
                     }
                 }
             }
@@ -95,7 +123,8 @@ public final class CutPlanTests {
 
     /** The loose slice is drawn exactly where the slice is, and it slides away from the rest. */
     private static void check(GameTestHelper helper, CutPlan plan) {
-        AABB single = plan.single().getShape(helper.getLevel(), helper.absolutePos(TABLE)).bounds();
+        Pastry last = plan.pastry().with(plan.pastry().total() - 1);
+        AABB single = CutPlan.shape(helper.getLevel(), helper.absolutePos(TABLE), last).bounds();
         Vector3f drawn = plan.pose().transformPosition(single.getCenter().toVector3f());
         helper.assertTrue(Math.abs(drawn.x) < NEAR && Math.abs(drawn.z) < NEAR, "The slice is drawn beside its place: " + drawn);
         helper.assertTrue(Math.abs(plan.top() - plan.middle().y - single.getYsize() * 16) < NEAR, "Wrong height " + plan.top());
