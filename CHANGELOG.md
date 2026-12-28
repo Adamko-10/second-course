@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0
+
+### Changed
+- Baking mat: newer versions of Hands-On Delight have their own station for the mat. Ours now steps aside for it, so the two no longer
+  fight over the mat.
+
 ## 1.0.1
 
 ### Fixed
