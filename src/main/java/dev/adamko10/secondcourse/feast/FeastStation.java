@@ -4,8 +4,10 @@ import com.pockyl.diegesis.api.Diegesis;
 import com.pockyl.diegesis.api.station.StationType;
 import dev.adamko10.secondcourse.SecondCourse;
 import dev.adamko10.secondcourse.SecondCourseConfig;
+import dev.adamko10.secondcourse.StagedDish;
 import java.util.Collection;
 import java.util.List;
+import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -52,9 +54,9 @@ public final class FeastStation {
         Diegesis.register(TYPE);
     }
 
-    /** Found by class, so the feasts of every addon are there. Null asks Diegesis to look again later. */
+    /** Found by class, so the feasts of every addon are there; those built in another way are listed. Null asks Diegesis to look again later. */
     private static Collection<Block> feasts() {
-        List<Block> found = BuiltInRegistries.BLOCK.stream().filter(FeastBlock.class::isInstance).toList();
+        List<Block> found = Stream.concat(BuiltInRegistries.BLOCK.stream().filter(FeastBlock.class::isInstance), StagedDish.feasts().stream()).toList();
         return found.isEmpty() ? null : found;
     }
 

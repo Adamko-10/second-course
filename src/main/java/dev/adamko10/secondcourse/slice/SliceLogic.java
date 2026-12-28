@@ -2,6 +2,7 @@ package dev.adamko10.secondcourse.slice;
 
 import com.pockyl.diegesis.api.station.StationContext;
 import com.pockyl.diegesis.api.station.StationLogic;
+import dev.adamko10.secondcourse.StagedDish;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -68,7 +69,12 @@ public final class SliceLogic implements StationLogic {
     private static void useKnife(Level level, BlockPos pos, Player player) {
         BlockHitResult hit = topOf(level, pos);
         if (clickGoesOn(pos, player, hit)) {
-            level.getBlockState(pos).useItemOn(player.getMainHandItem(), level, player, InteractionHand.MAIN_HAND, hit);
+            BlockState state = level.getBlockState(pos);
+            state.useItemOn(player.getMainHandItem(), level, player, InteractionHand.MAIN_HAND, hit);
+            // These cut in the game's second step. On any other block that step is a bite, and nobody asked for one.
+            if (StagedDish.pie(state.getBlock()).isPresent()) {
+                state.useWithoutItem(level, player, hit);
+            }
         }
     }
 
