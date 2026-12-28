@@ -1,6 +1,7 @@
 package dev.adamko10.secondcourse.slice;
 
 import net.minecraft.core.BlockPos;
+import net.fabricmc.fabric.api.entity.FakePlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -22,7 +23,7 @@ public final class CakeClicks {
     public static boolean opensStation(Player player, Level level, InteractionHand hand, BlockHitResult hit) {
         BlockState state = level.getBlockState(hit.getBlockPos());
         return hand == InteractionHand.MAIN_HAND && Pastry.of(state).isPresent()
-                && (level.isClientSide() || isQuestion(hit))
+                && (level.isClientSide() || isQuestion(player, hit))
                 && SliceStation.opens(player, hit.getBlockPos(), state);
     }
 
@@ -33,9 +34,15 @@ public final class CakeClicks {
 
     /**
      * On the server Diegesis fires the event only to ask whether the player may use the block, always at the block's exact middle.
-     * A real click there is one that opened no station, and it stays Farmer's Delight's.
+     * A real click there is one that opened no station, and it stays Farmer's Delight's. So does that of a machine: straight from
+     * above it hits the top of a cake just there, and it can open no station.
      */
-    private static boolean isQuestion(BlockHitResult hit) {
-        return hit.getLocation().equals(Vec3.atCenterOf(hit.getBlockPos()));
+    private static boolean isQuestion(Player player, BlockHitResult hit) {
+        return !isMachine(player) && hit.getLocation().equals(Vec3.atCenterOf(hit.getBlockPos()));
+    }
+
+    /** Apart, so that a test can pass its player off as a person. */
+    private static boolean isMachine(Player player) {
+        return player instanceof FakePlayer;
     }
 }

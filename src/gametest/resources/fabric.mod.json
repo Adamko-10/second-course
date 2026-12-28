@@ -18,6 +18,7 @@
       "dev.adamko10.secondcourse.client.slice.CutPlanTests"
     ]
   },
+  "mixins": ["second_course_tests.mixins.json"],
   "depends": {
     "second_course": "*",
     "fabric-gametest-api-v1": "*"
