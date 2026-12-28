@@ -1,5 +1,6 @@
 package dev.adamko10.secondcourse.gametest;
 
+import com.chefmooon.ubesdelight.common.crafting.forge.BakingMatRecipeImpl;
 import com.chefmooon.ubesdelight.common.block.entity.forge.BakingMatBlockEntityImpl;
 import dev.adamko10.secondcourse.mat.MatRecipes;
 import dev.adamko10.secondcourse.mat.MatStation;
@@ -139,6 +140,26 @@ final class MatTable {
         }
         mat().clearInventory();
         return wrong;
+    }
+
+    /** What a reload makes of a recipe: a new one under the same name. */
+    private static BakingMatRecipeImpl again(BakingMatRecipeImpl recipe) {
+        return new BakingMatRecipeImpl(recipe.getId(), recipe.getGroup(), recipe.getIngredients(), recipe.getProcessStages(), recipe.getTool(),
+                recipe.getRollableResults(), recipe.getSoundEventID());
+    }
+
+    /** Whether the mat works with the recipe as it is now, although the last roll still knew it from before a reload. */
+    boolean worksWithReloadedRecipe() {
+        var now = MatRecipes.work(helper.getLevel(), mat(), null).orElseThrow().recipe();
+        var old = again(now);
+        return MatRecipes.work(helper.getLevel(), mat(), old).orElseThrow().recipe() == now;
+    }
+
+    /** Whether a reload is noticed: it makes every recipe anew, under the same name. */
+    boolean noticesReload() {
+        var now = MatRecipes.all(helper.getLevel());
+        var reloaded = now.stream().map(recipe -> again(recipe)).toList();
+        return MatRecipes.areSame(now, MatRecipes.all(helper.getLevel())) && !MatRecipes.areSame(now, reloaded);
     }
 
     int recipes() {

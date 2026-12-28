@@ -1,0 +1,36 @@
+{
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "ubesdelight"
+    },
+    {
+      "type": "forge:mod_loaded",
+      "modid": "newyearsdelight"
+    }
+  ],
+  "type": "ubesdelight:baking_mat",
+  "ingredients": [
+    {
+      "item": "newyearsdelight:soba_flour"
+    },
+    {
+      "item": "newyearsdelight:soba_flour"
+    },
+    {
+      "item": "newyearsdelight:soba_flour"
+    },
+    {
+      "item": "minecraft:water_bucket"
+    }
+  ],
+  "processing_stages": [],
+  "result": [
+    {
+      "item": "newyearsdelight:soba_dough"
+    }
+  ],
+  "tool": {
+    "tag": "forge:tools/rolling_pins"
+  }
+}

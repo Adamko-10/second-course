@@ -1,10 +1,12 @@
 package dev.adamko10.secondcourse.feast;
 
 import com.mojang.logging.LogUtils;
+import dev.adamko10.secondcourse.StagedDish;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
@@ -26,6 +28,10 @@ public record Feast(BlockState state, int servings, int most, ItemStack portion,
 
     /** Empty for a block that is no feast, or a feast of another mod that can't be read. */
     public static Optional<Feast> read(BlockState state) {
+        Optional<StagedDish> dish = StagedDish.feast(state.getBlock());
+        if (dish.isPresent()) {
+            return dish.map(staged -> readStaged(state, staged));
+        }
         if (!(state.getBlock() instanceof FeastBlock block)) {
             return Optional.empty();
         }
@@ -47,6 +53,13 @@ public record Feast(BlockState state, int servings, int most, ItemStack portion,
         }
     }
 
+    private static Feast readStaged(BlockState state, StagedDish dish) {
+        int gone = dish.gone(state);
+        ItemStack portion = gone < dish.total() ? new ItemStack(dish.portion(gone)) : ItemStack.EMPTY;
+        ItemStack container = !portion.isEmpty() && dish.needsBowl() ? new ItemStack(Items.BOWL) : ItemStack.EMPTY;
+        return new Feast(state, dish.total() - gone, dish.total(), portion, container);
+    }
+
     public boolean hasPortions() {
         return servings > 0;
     }
@@ -62,6 +75,10 @@ public record Feast(BlockState state, int servings, int most, ItemStack portion,
 
     /** The portion that is served when {@code left} are left: a dish may hold different ones. */
     public ItemStack portionAt(int left) {
+        Optional<StagedDish> dish = StagedDish.feast(state.getBlock());
+        if (dish.isPresent()) {
+            return left > 0 && left <= most ? new ItemStack(dish.get().portion(most - left)) : ItemStack.EMPTY;
+        }
         FeastBlock block = (FeastBlock) state.getBlock();
         IntegerProperty property = block.getServingsProperty();
         if (left <= 0 || !property.getPossibleValues().contains(left)) {

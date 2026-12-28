@@ -12,6 +12,7 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
@@ -20,10 +21,9 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.common.util.FakePlayer;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 import vectorwing.farmersdelight.common.block.PieBlock;
@@ -37,6 +37,7 @@ public final class SliceTests {
     private static final BlockPos TABLE = new BlockPos(4, 1, 4);
     private static final int CAKE_SLICES = 7;
     private static final int PIE_SLICES = 4;
+    private static final double AROUND = 5;
 
     private SliceTests() {
     }
@@ -46,7 +47,7 @@ public final class SliceTests {
         List<PieBlock> pies = BuiltInRegistries.BLOCK.stream().filter(PieBlock.class::isInstance).map(PieBlock.class::cast).toList();
         helper.assertTrue(pies.size() >= PIE_SLICES, "Farmer's Delight's pies are missing");
         for (PieBlock pie : pies) {
-            FakePlayer cook = cook(helper, pie);
+            ServerPlayer cook = cook(helper, pie);
             open(helper, cook);
             for (int gone = 0; gone < pie.getMaxBites(); gone++) {
                 act(helper, cook, SliceStation.ACTION_CUT, gone);
@@ -61,7 +62,7 @@ public final class SliceTests {
 
     @GameTest(template = FoundationTests.PLATFORM)
     public static void cakeGivesSevenSlices(GameTestHelper helper) {
-        FakePlayer cook = cook(helper, Blocks.CAKE);
+        ServerPlayer cook = cook(helper, Blocks.CAKE);
         open(helper, cook);
         for (int gone = 0; gone < CAKE_SLICES; gone++) {
             act(helper, cook, SliceStation.ACTION_CUT, gone);
@@ -75,7 +76,7 @@ public final class SliceTests {
     /** Farmer's Delight cuts the cake from the click itself: opening the station must not cost a slice. */
     @GameTest(template = FoundationTests.PLATFORM)
     public static void openingTheStationLeavesTheCakeWhole(GameTestHelper helper) {
-        FakePlayer cook = cook(helper, Blocks.CAKE);
+        ServerPlayer cook = cook(helper, Blocks.CAKE);
         open(helper, cook);
         assertGoneSlices(helper, 0);
         assertCount(helper, cook, ModItems.CAKE_SLICE.get(), 0);
@@ -86,7 +87,7 @@ public final class SliceTests {
     /** Any click that reaches the server opened no station (sneaking, a client without Diegesis): it stays as it was. */
     @GameTest(template = FoundationTests.PLATFORM)
     public static void normalClickStillCutsTheCake(GameTestHelper helper) {
-        FakePlayer cook = cook(helper, Blocks.CAKE);
+        ServerPlayer cook = cook(helper, Blocks.CAKE);
         BlockPos pos = helper.absolutePos(TABLE);
         BlockHitResult hit = new BlockHitResult(new Vec3(pos.getX() + 0.6, pos.getY() + 0.5, pos.getZ() + 0.4), Direction.UP, pos, false);
         cook.gameMode.useItemOn(cook, helper.getLevel(), cook.getMainHandItem(), InteractionHand.MAIN_HAND, hit);
@@ -95,9 +96,23 @@ public final class SliceTests {
         helper.succeed();
     }
 
+    /** A machine right above the cake clicks the exact middle of its top, and that is the middle of the block too. */
+    @GameTest(template = FoundationTests.PLATFORM)
+    public static void aMachineStillCutsTheCake(GameTestHelper helper) {
+        helper.setBlock(TABLE, Blocks.CAKE);
+        ServerPlayer machine = TestPlayers.at(helper, TABLE);
+        machine.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.IRON_KNIFE.get()));
+        BlockPos pos = helper.absolutePos(TABLE);
+        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false);
+        machine.gameMode.useItemOn(machine, helper.getLevel(), machine.getMainHandItem(), InteractionHand.MAIN_HAND, hit);
+        assertGoneSlices(helper, 1);
+        assertFloor(helper, 1);
+        helper.succeed();
+    }
+
     @GameTest(template = FoundationTests.PLATFORM)
     public static void onlyAKnifeOpens(GameTestHelper helper) {
-        FakePlayer player = cook(helper, ModBlocks.APPLE_PIE.get());
+        ServerPlayer player = cook(helper, ModBlocks.APPLE_PIE.get());
         helper.assertTrue(opens(helper, player), "A knife in the hand should open the pie");
         player.setShiftKeyDown(true);
         helper.assertFalse(opens(helper, player), "Sneaking should leave the pie its own use");
@@ -114,7 +129,7 @@ public final class SliceTests {
 
     @GameTest(template = FoundationTests.PLATFORM)
     public static void withoutAKnifeNothingIsCut(GameTestHelper helper) {
-        FakePlayer cook = cook(helper, ModBlocks.APPLE_PIE.get());
+        ServerPlayer cook = cook(helper, ModBlocks.APPLE_PIE.get());
         open(helper, cook);
         cook.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.STICK));
         act(helper, cook, SliceStation.ACTION_CUT, 0);
@@ -126,13 +141,13 @@ public final class SliceTests {
     /** The second player's cut of the same slice comes too late and changes nothing; the next slice is theirs. */
     @GameTest(template = FoundationTests.PLATFORM)
     public static void twoPlayersNeverGetTheSameSlice(GameTestHelper helper) {
-        FakePlayer first = cook(helper, ModBlocks.APPLE_PIE.get());
-        FakePlayer second = TestPlayers.at(helper, TABLE);
+        ServerPlayer first = cook(helper, ModBlocks.APPLE_PIE.get());
+        ServerPlayer second = TestPlayers.at(helper, TABLE);
         second.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.IRON_KNIFE.get()));
         open(helper, first);
         helper.assertTrue(TestStations.open(second, helper.absolutePos(TABLE)), "The second player could not join");
         for (int gone = 0; gone < PIE_SLICES; gone++) {
-            FakePlayer fast = gone % 2 == 0 ? first : second;
+            ServerPlayer fast = gone % 2 == 0 ? first : second;
             act(helper, fast, SliceStation.ACTION_CUT, gone);
             act(helper, fast == first ? second : first, SliceStation.ACTION_CUT, gone);
         }
@@ -146,7 +161,7 @@ public final class SliceTests {
     @GameTest(template = FoundationTests.PLATFORM)
     public static void aFullInventoryDropsTheSlice(GameTestHelper helper) {
         for (GameType mode : new GameType[] {GameType.SURVIVAL, GameType.CREATIVE}) {
-            FakePlayer cook = cook(helper, ModBlocks.APPLE_PIE.get());
+            ServerPlayer cook = cook(helper, ModBlocks.APPLE_PIE.get());
             cook.setGameMode(mode);
             for (int slot = 0; slot < Inventory.INVENTORY_SIZE; slot++) {
                 if (slot != cook.getInventory().selected) {
@@ -169,7 +184,7 @@ public final class SliceTests {
     public static void theKnifeStaysWhereItWas(GameTestHelper helper) {
         ItemStack knife = new ItemStack(ModItems.IRON_KNIFE.get());
         for (int slot : new int[] {0, 7, 20, Inventory.SLOT_OFFHAND}) {
-            FakePlayer cook = cook(helper, Blocks.CAKE);
+            ServerPlayer cook = cook(helper, Blocks.CAKE);
             open(helper, cook);
             cook.getInventory().clearContent();
             cook.getInventory().setItem(slot, knife.copy());
@@ -183,7 +198,7 @@ public final class SliceTests {
             assertCount(helper, cook, ModItems.CAKE_SLICE.get(), 1);
             Diegesis.close(cook);
         }
-        FakePlayer cook = cook(helper, Blocks.CAKE);
+        ServerPlayer cook = cook(helper, Blocks.CAKE);
         open(helper, cook);
         cook.getInventory().clearContent();
         cook.inventoryMenu.setCarried(knife.copy());
@@ -196,7 +211,7 @@ public final class SliceTests {
     @GameTest(template = FoundationTests.PLATFORM)
     public static void aSliceCanBeEatenFromTheDish(GameTestHelper helper) {
         for (Block block : new Block[] {ModBlocks.APPLE_PIE.get(), Blocks.CAKE}) {
-            FakePlayer cook = cook(helper, block);
+            ServerPlayer cook = cook(helper, block);
             open(helper, cook);
             cook.getFoodData().setFoodLevel(20);
             act(helper, cook, SliceStation.ACTION_EAT, 0);
@@ -212,28 +227,28 @@ public final class SliceTests {
     }
 
     /** Puts {@code block} on the table and a player with a knife in the hand before it. */
-    private static FakePlayer cook(GameTestHelper helper, Block block) {
+    private static ServerPlayer cook(GameTestHelper helper, Block block) {
         helper.setBlock(TABLE, block);
-        FakePlayer player = TestPlayers.at(helper, TABLE);
+        ServerPlayer player = TestPlayers.person(helper, TABLE);
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.IRON_KNIFE.get()));
         return player;
     }
 
-    private static void open(GameTestHelper helper, FakePlayer player) {
+    private static void open(GameTestHelper helper, ServerPlayer player) {
         helper.assertTrue(TestStations.open(player, helper.absolutePos(TABLE)), "The station did not open");
     }
 
-    private static boolean opens(GameTestHelper helper, FakePlayer player) {
+    private static boolean opens(GameTestHelper helper, ServerPlayer player) {
         return SliceStation.opens(player, helper.absolutePos(TABLE), helper.getBlockState(TABLE));
     }
 
-    private static void act(GameTestHelper helper, FakePlayer player, String action, int gone) {
+    private static void act(GameTestHelper helper, ServerPlayer player, String action, int gone) {
         CompoundTag data = new CompoundTag();
         data.putInt(SliceStation.GONE, gone);
         TestStations.act(player, helper.absolutePos(TABLE), action, data);
     }
 
-    private static void assertCount(GameTestHelper helper, FakePlayer player, Item item, int count) {
+    private static void assertCount(GameTestHelper helper, ServerPlayer player, Item item, int count) {
         int found = player.getInventory().countItem(item);
         helper.assertTrue(found == count, "Expected " + count + " of " + item + ", the player has " + found);
     }
@@ -248,7 +263,7 @@ public final class SliceTests {
     }
 
     private static void assertFloor(GameTestHelper helper, int count) {
-        int found = helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(helper.absolutePos(TABLE)).inflate(4)).size();
+        int found = helper.getEntities(EntityType.ITEM, TABLE, AROUND).size();
         helper.assertTrue(found == count, "Expected " + count + " items on the floor, found " + found);
     }
 }

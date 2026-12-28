@@ -20,7 +20,7 @@ public final class SecondCourseClient {
     public static void init() {
         ModLoadingContext.get().registerExtensionPoint(ConfigScreenFactory.class,
                 () -> new ConfigScreenFactory((minecraft, before) -> new SettingsScreen(before)));
-        if (SecondCourse.hasUbesDelight()) {
+        if (SecondCourse.hasMat()) {
             DiegesisClient.registerBehavior(MatStation.ID, MatBehavior::new);
         }
         DiegesisClient.registerBehavior(FeastStation.ID, FeastBehavior::new);

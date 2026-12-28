@@ -1,0 +1,6 @@
+{
+  "values": [
+    { "id": "undergardendelight:regalium_knife", "required": false },
+    { "id": "soldiersdelight:alloy_knife", "required": false }
+  ]
+}

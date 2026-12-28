@@ -12,6 +12,10 @@ repositories {
         url = 'https://cursemaven.com'
         content { includeGroup 'curse.maven' }
     }
+    maven {
+        url = 'https://api.modrinth.com/maven'
+        content { includeGroup 'maven.modrinth' }
+    }
 }
 
 sourceSets {
@@ -80,13 +84,40 @@ legacyForge {
 
 dependencies {
     // Published mods use Forge's SRG names; the mod* configurations translate them to the names we compile with.
-    modImplementation "curse.maven:diegesis-1790227:${diegesis_file}"
-    modImplementation "curse.maven:hands-on-delight-1790221:${handson_delight_file}"
+    // The oldest versions we allow. -PnewHandsOn takes new ones, where our baking mat steps aside for Hands-On Delight's.
+    def newHandsOn = providers.gradleProperty('newHandsOn').isPresent()
+    modImplementation "curse.maven:diegesis-1790227:${newHandsOn ? new_diegesis_file : diegesis_file}"
+    modImplementation "curse.maven:hands-on-delight-1790221:${newHandsOn ? new_handson_delight_file : handson_delight_file}"
     modImplementation "curse.maven:farmers-delight-398521:${farmers_delight_file}"
     // Optional for players: -PwithoutUbes runs the game without it, to see that nothing of ours needs it.
     def ubesDelight = "curse.maven:ubes-delight-903894:${ubes_delight_file}"
     modCompileOnly ubesDelight
     if (!providers.gradleProperty('withoutUbes').isPresent()) modRuntimeOnly ubesDelight
+    // Optional too, and none of our code names their classes: -PwithoutAddons runs the game without them.
+    if (!providers.gradleProperty('withoutAddons').isPresent()) {
+        modRuntimeOnly "curse.maven:rice-delight-1419951:${rice_delight_file}"
+        modRuntimeOnly "curse.maven:new-years-delight-1451118:${new_years_delight_file}"
+        modRuntimeOnly "curse.maven:ramadan-delight-1193532:${ramadan_delight_file}"
+        modRuntimeOnly "curse.maven:spanish-delight-1121967:${spanish_delight_file}"
+        modRuntimeOnly "curse.maven:roll-delight-1496416:${roll_delight_file}"
+        modRuntimeOnly "curse.maven:gobber-301700:${gobber_file}"
+        modRuntimeOnly "curse.maven:gobber-delight-624518:${gobber_delight_file}"
+        modRuntimeOnly "curse.maven:unusual-delight-896557:${unusual_delight_file}"
+        modRuntimeOnly "curse.maven:fungi-delight-1394406:${fungi_delight_file}"
+        modRuntimeOnly "curse.maven:christmas-delight-1134366:${christmas_delight_file}"
+        modRuntimeOnly "curse.maven:the-undergarden-379849:${undergarden_file}"
+        modRuntimeOnly "curse.maven:undergarden-delight-960662:${undergarden_delight_file}"
+        modRuntimeOnly "curse.maven:mantle-74924:${mantle_file}"
+        modRuntimeOnly "curse.maven:tinkers-construct-74072:${tinkers_construct_file}"
+        modRuntimeOnly "curse.maven:pasta-delight-1653824:${pasta_delight_file}"
+        modRuntimeOnly "curse.maven:cheese-delight-1618865:${cheese_delight_file}"
+        modRuntimeOnly "curse.maven:voidless-framework-1071808:${voidless_framework_file}"
+        modRuntimeOnly "curse.maven:rationcraft-303156:${rationcraft_file}"
+        modRuntimeOnly "curse.maven:soldiers-delight-1089483:${soldiers_delight_file}"
+        // Two mods share the name: the first is NoCube's, the second chailang_first's.
+        modRuntimeOnly "maven.modrinth:tinkers-construct-delight:${tinkers_construct_delight_version}"
+        modRuntimeOnly "maven.modrinth:tinkers-delight:${tinkers_delight_version}"
+    }
 }
 
 tasks.withType(JavaCompile).configureEach {
@@ -113,7 +144,11 @@ tasks.named('reobfJar') {
 // A server that dies while loading still ends with code 0, so Gradle alone would call that a passed test run.
 tasks.named('runGameTestServer') {
     def serverLog = file('run/gametest/logs/latest.log')
-    doFirst { serverLog.delete() }
+    doFirst {
+        serverLog.delete()
+        // A world made with other mods may not open without them.
+        project.delete('run/gametest/world')
+    }
     doLast {
         def passed = serverLog.exists() ? serverLog.text.find(/All \d+ required tests passed/) : null
         if (passed == null) throw new GradleException("The server tests did not pass or never ran: see ${serverLog}")
@@ -124,13 +159,16 @@ tasks.named('runGameTestServer') {
 // The picture client opens a real window, so it only starts when no game is being played and enough memory is free.
 tasks.named('runShots') {
     doFirst {
-        def games = new ProcessBuilder('tasklist', '/FI', 'IMAGENAME eq javaw.exe').start().text
-        if (games.contains('javaw.exe')) throw new GradleException('A game is running: no pictures now')
-        def system = java.lang.management.ManagementFactory.getPlatformMXBean(com.sun.management.OperatingSystemMXBean)
-        def needed = 4.3 * 1024 * 1024 * 1024
-        for (int i = 0; i < 6 && system.freeMemorySize < needed; i++) sleep(10000)
-        println "Free memory: ${system.freeMemorySize >> 20} MB"
-        if (system.freeMemorySize < needed) throw new GradleException('Not enough free memory for the picture client')
+        // Both checks are for the computer somebody plays on. Linux counts its file cache as used, so there the second would be wrong.
+        if (System.getProperty('os.name').startsWith('Windows')) {
+            def games = new ProcessBuilder('tasklist', '/FI', 'IMAGENAME eq javaw.exe').start().text
+            if (games.contains('javaw.exe')) throw new GradleException('A game is running: no pictures now')
+            def system = java.lang.management.ManagementFactory.getPlatformMXBean(com.sun.management.OperatingSystemMXBean)
+            def needed = 4.3 * 1024 * 1024 * 1024
+            for (int i = 0; i < 6 && system.freeMemorySize < needed; i++) sleep(10000)
+            println "Free memory: ${system.freeMemorySize >> 20} MB"
+            if (system.freeMemorySize < needed) throw new GradleException('Not enough free memory for the picture client')
+        }
         file('run/shots').mkdirs()
         file('run/shots/options.txt').text = [
                 'version:3465', 'renderDistance:4', 'simulationDistance:5', 'soundCategory_master:0.0', 'pauseOnLostFocus:false',

@@ -1,5 +1,7 @@
 # Hands-On Delight Addition: Second Course
 
+💬 Join my Discord server for leaks and news about my mods: https://discord.gg/9QCUsCKyFf
+
 Hands-On Delight lets you cook by hand. Second Course is what comes after: you serve by hand.
 
 ## What you can do
@@ -17,11 +19,25 @@ medley, and the feasts of addons that are built the same way) with an empty hand
 - Right click eats a slice, if you are hungry.
 - Works with all pies built on Farmer's Delight's pies, and with the vanilla cake (without candles).
 
-**Roll dough on the baking mat** (only with Ube's Delight). Right click the mat with an empty hand, a rolling pin or an ingredient.
+**Roll dough on the baking mat** (only with Ube's Delight). Newer versions of Hands-On Delight bring their own station for the mat; then
+that one is used and ours steps aside. The dough recipes below work on both. With ours, right click the mat with an empty hand, a rolling pin or an ingredient.
 - Drag ingredients from the bottom of the screen onto the mat, or Shift + click them.
 - Hold the left button and drag up or down to roll. A short click is one roll.
 - Right click takes the last ingredient back.
 - The small pins at the side show how many rolls are left. The recipe book is on the left.
+
+**More to do with other mods** (each is optional)
+- [Rice Delight](https://www.curseforge.com/minecraft/mc-mods/rice-delight): its rolling pin works on the baking mat, and wheat dough rolls out into a tortilla wrap.
+- [New Year's Delight](https://www.curseforge.com/minecraft/mc-mods/new-years-delight-a-farmers-delight-add-on): knead soba dough on the baking mat.
+- [Ramadan Delight](https://www.curseforge.com/minecraft/mc-mods/ramadan-delight): serve bourek, knafeh and maqluba, cut the quiche, and roll bourek sheets on the baking mat.
+- [Gobber Delight](https://www.curseforge.com/minecraft/mc-mods/gobber-delight-a-farmers-delight-add-on): cut the three gooey pies.
+- [Undergarden Delight](https://www.curseforge.com/minecraft/mc-mods/undergarden-delight): cut its pies and serve the stuffed gloomgourd.
+- [Cheese Delight](https://www.curseforge.com/minecraft/mc-mods/cheese-delight-add-on-for-farmers-delight): cut the cheese wheels and the pizza. They can't be eaten from the dish.
+- [Roll Delight](https://www.curseforge.com/minecraft/mc-mods/roll-delight): take the pieces from both roll medleys by hand.
+- [Christmas Delight](https://www.curseforge.com/minecraft/mc-mods/christmas-delight): knead gingerbread dough on the baking mat.
+- [Unusual Delight](https://www.curseforge.com/minecraft/mc-mods/unusual-delight): serve the dragon loaf and the snow head.
+- [Soldier's Delight](https://www.curseforge.com/minecraft/mc-mods/soldiers-delight): its alloy knife cuts pies.
+- [Tinkers Construct Delight](https://modrinth.com/mod/tinkers-construct-delight): cut the cheesecake and the honey pie.
 
 Sneak, or hold something else, and every block works as it always did.
 
@@ -33,9 +49,9 @@ In multiplayer the server and all players need the mod.
 
 ## Settings
 
-Each station can be switched off: `mat`, `feast` and `slice` in `second_course-server.toml`, in the folder `serverconfig` of the world,
-or in the game with Mods > Second Course > Config while you are in a world of your own. The server's settings count for everybody;
-players get them when they join.
+Each station can be switched off: `mat`, `feast` and `slice` in `second_course-server.toml`, or in the game with Mods > Second Course >
+Config while you are in a world. The server's settings count for everybody. If you change them while a dedicated server runs, players
+who are already on it have to join again: until then a station that was switched off does nothing for them.
 
 ## For pack makers
 

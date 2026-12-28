@@ -4,6 +4,7 @@ import com.pockyl.diegesis.api.client.DiegesisParticles;
 import com.pockyl.diegesis.api.client.StationBehavior;
 import com.pockyl.diegesis.api.client.StationView;
 import com.pockyl.diegesis.api.event.SceneEvent;
+import dev.adamko10.secondcourse.StagedDish;
 import dev.adamko10.secondcourse.slice.Knives;
 import dev.adamko10.secondcourse.slice.Pastry;
 import dev.adamko10.secondcourse.slice.SliceStation;
@@ -17,6 +18,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.CakeBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import org.joml.Vector3f;
@@ -82,7 +84,8 @@ public final class SliceBehavior implements StationBehavior {
     public void onOpen(StationView view) {
         view.setInventoryFilter(this::isSlice);
         boolean lastSlice = plan != null && plan.marks().isEmpty();
-        view.showCaption(Component.translatable(lastSlice ? "second_course.slice.last" : "second_course.slice.hint"), HINT_SECONDS);
+        String hint = shown != null && shown.isWheel() ? "second_course.slice.hint_wheel" : "second_course.slice.hint";
+        view.showCaption(Component.translatable(lastSlice ? "second_course.slice.last" : hint), HINT_SECONDS);
         stop();
     }
 
@@ -93,8 +96,12 @@ public final class SliceBehavior implements StationBehavior {
 
     /** The drawer shows only the slices, as they arrive. Not the knife: the station finds it, and on the cursor it can't be dragged. */
     private boolean isSlice(ItemStack stack) {
-        return shown != null && (shown.state().getBlock() instanceof PieBlock pie ? stack.is(pie.getPieSliceItem().getItem())
-                : stack.is(ModItems.CAKE_SLICE.get()));
+        if (shown == null) {
+            return false;
+        }
+        Block block = shown.state().getBlock();
+        return stack.is(block instanceof PieBlock pie ? pie.getPieSliceItem().getItem()
+                : StagedDish.pie(block).map(dish -> dish.portion(0)).orElseGet(ModItems.CAKE_SLICE));
     }
 
     private void stop() {
@@ -299,7 +306,9 @@ public final class SliceBehavior implements StationBehavior {
         }
         LocalPlayer player = Minecraft.getInstance().player;
         if (button == RIGHT) {
-            if (player != null && !player.canEat(false)) {
+            if (shown.isWheel()) {
+                view.showCaption(Component.translatable("second_course.slice.cut_first"), NOTE_SECONDS);
+            } else if (player != null && !player.canEat(false)) {
                 view.showCaption(Component.translatable("second_course.slice.not_hungry"), NOTE_SECONDS);
             } else {
                 send(view, SliceStation.ACTION_EAT);
@@ -367,7 +376,10 @@ public final class SliceBehavior implements StationBehavior {
         Vector3f above = new Vector3f(cut.middle()).add(0, cut.top() - cut.middle().y, 0);
         view.spawnParticles(DiegesisParticles.DUST, above, CRUMB_SPEED, CRUMB_SPREAD, LAST_CRUMBS, CRUMB_COLOR);
         if (!eaten) {
-            loose.add(view, cut);
+            // A wheel has no model of a single slice: only the item is seen, on its way to the inventory.
+            if (!cut.pastry().isWheel()) {
+                loose.add(view, cut);
+            }
         } else if (shown.state().getBlock() instanceof CakeBlock) {
             // Pies make their own eating sound; vanilla leaves that to the hand, and here no hand moves.
             view.playSound(SoundEvents.GENERIC_EAT, SliceStation.NODE_DISH, 0.6F, 1);
