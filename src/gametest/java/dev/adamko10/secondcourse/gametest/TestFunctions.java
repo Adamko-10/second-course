@@ -17,7 +17,7 @@ import net.minecraft.resources.Identifier;
  */
 public final class TestFunctions implements ModInitializer {
     private static final List<Object> TESTS = List.of(new FoundationTests(), new ConfigTests(), new SceneTests(), new FeastTests(),
-            new SliceTests(), new CutPlanTests(), new MatTests(), new RollGestureTests());
+            new SliceTests(), new CutPlanTests(), new MatTests(), new RollGestureTests(), new AddonDoughTests());
 
     @Override
     public void onInitialize() {

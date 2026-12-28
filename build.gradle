@@ -43,6 +43,12 @@ def required = [
         "curse.maven:hands-on-delight-1790221:${handson_delight_file}",
         "curse.maven:farmers-delight-refabricated-993166:${farmers_delight_file}"
 ]
+// What the game runs with: the oldest versions we allow. -PnewHandsOn takes new ones, where our baking mat steps aside for Hands-On Delight's.
+def played = !providers.gradleProperty('newHandsOn').isPresent() ? required : [
+        "curse.maven:diegesis-1790227:${new_diegesis_file}",
+        "curse.maven:hands-on-delight-1790221:${new_handson_delight_file}",
+        "curse.maven:farmers-delight-refabricated-993166:${farmers_delight_file}"
+]
 
 dependencies {
     minecraft "com.mojang:minecraft:${minecraft_version}"
@@ -59,7 +65,11 @@ dependencies {
     modCompileOnly testApi
     testedMods testApi
 
-    required.each { playedMods it }
+    played.each { playedMods it }
+    // Optional too, and none of our code names their classes: -PwithoutAddons runs the game without them.
+    if (!providers.gradleProperty('withoutAddons').isPresent()) {
+        playedMods "curse.maven:christmas-delight-1134366:${christmas_delight_file}"
+    }
     playedMods "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
     if (!providers.gradleProperty('withoutUbes').isPresent()) playedMods ubesDelight
 }
@@ -173,13 +183,16 @@ tasks.register('runShots', net.fabricmc.loom.task.prod.ClientProductionRunTask) 
     jvmArgs.add('-Xmx2G')
     programArgs.addAll('--width', '1280', '--height', '720', '--username', 'Dev')
     doFirst {
-        def games = new ProcessBuilder('tasklist', '/FI', 'IMAGENAME eq javaw.exe').start().text
-        if (games.contains('javaw.exe')) throw new GradleException('A game is running: no pictures now')
-        def system = java.lang.management.ManagementFactory.getPlatformMXBean(com.sun.management.OperatingSystemMXBean)
-        def needed = 4.3 * 1024 * 1024 * 1024
-        for (int i = 0; i < 6 && system.freeMemorySize < needed; i++) sleep(10000)
-        println "Free memory: ${system.freeMemorySize >> 20} MB"
-        if (system.freeMemorySize < needed) throw new GradleException('Not enough free memory for the picture client')
+        // Both checks are for the computer somebody plays on. Linux counts its file cache as used, so there the second would be wrong.
+        if (System.getProperty('os.name').startsWith('Windows')) {
+            def games = new ProcessBuilder('tasklist', '/FI', 'IMAGENAME eq javaw.exe').start().text
+            if (games.contains('javaw.exe')) throw new GradleException('A game is running: no pictures now')
+            def system = java.lang.management.ManagementFactory.getPlatformMXBean(com.sun.management.OperatingSystemMXBean)
+            def needed = 4.3 * 1024 * 1024 * 1024
+            for (int i = 0; i < 6 && system.freeMemorySize < needed; i++) sleep(10000)
+            println "Free memory: ${system.freeMemorySize >> 20} MB"
+            if (system.freeMemorySize < needed) throw new GradleException('Not enough free memory for the picture client')
+        }
         file('run/shots').mkdirs()
         file('run/shots/options.txt').text = [
                 'version:4671', 'renderDistance:4', 'simulationDistance:5', 'soundCategory_master:0.0', 'pauseOnLostFocus:false',
