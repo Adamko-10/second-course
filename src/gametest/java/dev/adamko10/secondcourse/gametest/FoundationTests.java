@@ -22,8 +22,8 @@ public final class FoundationTests {
     @GameTest(structure = PLATFORM, maxTicks = TICKS)
     public void stationsAreRegistered(GameTestHelper helper) {
         // By its name, not MatStation.ID: these tests also run without Ube's Delight.
-        helper.assertTrue(Diegesis.stationType(SecondCourse.id("mat")).isPresent() == SecondCourse.hasUbesDelight(),
-                "The mat must exist exactly when Ube's Delight does");
+        helper.assertTrue(Diegesis.stationType(SecondCourse.id("mat")).isPresent() == SecondCourse.hasMat(),
+                "The mat must exist exactly when Ube's Delight does and Hands-On Delight has none");
         helper.assertTrue(Diegesis.stationType(FeastStation.ID).isPresent(), "The feast is missing");
         helper.assertTrue(Diegesis.stationType(SliceStation.ID).isPresent(), "The slice is missing");
         helper.succeed();
