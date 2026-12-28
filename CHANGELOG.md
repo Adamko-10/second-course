@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+### New
+- Rice Delight: its rolling pin works on the baking mat, and wheat dough rolls out into a tortilla wrap.
+- New Year's Delight: knead soba dough on the baking mat.
+- Ramadan Delight: roll bourek sheets on the baking mat. Its bourek, knafeh, maqluba and quiche are now tested with the stations.
+
+### Changed
+- Baking mat: Hands-On Delight 1.11 and newer has its own station for the mat. Ours now steps aside for it, so the two no longer fight over
+  the mat.
+
 ## 1.0.1
 
 ### Fixed

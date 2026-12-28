@@ -19,7 +19,7 @@ import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 public final class SecondCourseClient {
     public SecondCourseClient(ModContainer container) {
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
-        if (SecondCourse.hasUbesDelight()) {
+        if (SecondCourse.hasMat()) {
             DiegesisClient.registerBehavior(MatStation.ID, MatBehavior::new);
         }
         DiegesisClient.registerBehavior(FeastStation.ID, FeastBehavior::new);

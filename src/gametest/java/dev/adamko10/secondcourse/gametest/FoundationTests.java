@@ -9,6 +9,8 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -27,11 +29,28 @@ public final class FoundationTests {
     @GameTest(template = PLATFORM)
     public static void stationsAreRegistered(GameTestHelper helper) {
         // By its name, not MatStation.ID: these tests also run without Ube's Delight.
-        helper.assertTrue(Diegesis.stationType(SecondCourse.id("mat")).isPresent() == SecondCourse.hasUbesDelight(),
-                "The mat must exist exactly when Ube's Delight does");
+        helper.assertTrue(Diegesis.stationType(SecondCourse.id("mat")).isPresent() == SecondCourse.hasMat(),
+                "The mat must exist exactly when Ube's Delight does and Hands-On Delight has none");
         helper.assertTrue(Diegesis.stationType(FeastStation.ID).isPresent(), "The feast is missing");
         helper.assertTrue(Diegesis.stationType(SliceStation.ID).isPresent(), "The slice is missing");
         helper.succeed();
+    }
+
+    /** Without this the tests of the addons would pass although a block was renamed or is no longer a feast or a pie. */
+    @GameTest(template = PLATFORM)
+    public static void ramadanDelightsDishesAreStations(GameTestHelper helper) {
+        if (ModList.get().isLoaded("ramadandelight")) {
+            for (String feast : new String[] {"bourek_block", "knafeh_tray_block", "maqluba_block"}) {
+                assertStation(helper, "ramadandelight:" + feast, FeastStation.ID);
+            }
+            assertStation(helper, "ramadandelight:quiche", SliceStation.ID);
+        }
+        helper.succeed();
+    }
+
+    private static void assertStation(GameTestHelper helper, String block, ResourceLocation station) {
+        BlockState state = BuiltInRegistries.BLOCK.get(ResourceLocation.parse(block)).defaultBlockState();
+        helper.assertTrue(Diegesis.stationFor(state).filter(type -> type.id().equals(station)).isPresent(), block + " is no " + station);
     }
 
     /** With Hands-On Delight's own cutting board, so a failure here is one of the test's setting, not of our stations. */

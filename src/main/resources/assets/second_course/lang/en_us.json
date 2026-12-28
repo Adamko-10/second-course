@@ -34,7 +34,7 @@
   "second_course.configuration.section.second.course.server.toml": "Stations",
   "second_course.configuration.section.second.course.server.toml.title": "Stations",
   "second_course.configuration.mat": "Baking mat",
-  "second_course.configuration.mat.tooltip": "Roll on the baking mat by hand. Needs Ube's Delight.",
+  "second_course.configuration.mat.tooltip": "Roll on the baking mat by hand. Needs Ube's Delight. Does nothing if Hands-On Delight has its own baking mat.",
   "second_course.configuration.feast": "Feasts",
   "second_course.configuration.feast.tooltip": "Serve feasts by hand.",
   "second_course.configuration.slice": "Pies and cakes",

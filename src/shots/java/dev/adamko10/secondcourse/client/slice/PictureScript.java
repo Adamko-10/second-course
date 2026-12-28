@@ -53,7 +53,7 @@ import org.slf4j.Logger;
 public final class PictureScript {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final int TABLE_Y = -60;
-    private static final int LONGEST_RUN_SECONDS = 300;
+    private static final int LONGEST_RUN_SECONDS = 420;
     private static final int DRAG_STEPS = 12;
     private static boolean started;
 
@@ -86,6 +86,7 @@ public final class PictureScript {
             cake();
             mat();
             otherDishes();
+            addons();
             switchedOff();
             LOGGER.info("PICTURES done: {}", shots);
         } catch (Throwable t) {
@@ -134,6 +135,48 @@ public final class PictureScript {
             pause(1200);
             shot("other_" + i + "_served");
             report("other", pos);
+            close();
+        }
+    }
+
+    /** Ramadan Delight's dishes, then the doughs of Rice Delight, New Year's Delight and Ramadan Delight on the mat. */
+    private void addons() {
+        String[] dishes = {"bourek_block", "knafeh_tray_block", "maqluba_block"};
+        for (int i = 0; i < dishes.length; i++) {
+            BlockPos pos = place(15 + 3 * i, "ramadandelight:" + dishes[i], ItemStack.EMPTY);
+            give(ItemStack.EMPTY, new ItemStack(Items.BOWL, 6));
+            open(pos);
+            point(pos, 8, 3, 8);
+            pause(500);
+            shot("addon_" + dishes[i] + "_open");
+            click();
+            pause(1500);
+            shot("addon_" + dishes[i] + "_served");
+            report("addon", pos);
+            close();
+        }
+        BlockPos quiche = place(24, "ramadandelight:quiche", stack("farmersdelight:iron_knife", 1));
+        open(quiche);
+        aim(quiche, 0, 1, 0.5F);
+        pause(700);
+        shot("addon_quiche_open");
+        click();
+        pause(2500);
+        shot("addon_quiche_cut");
+        report("addon", quiche);
+        close();
+        for (String dough : new String[] {"rice_delight:raw_wrap", "newyearsdelight:soba_dough", "ramadandelight:bourek_sheet"}) {
+            onServer(player -> player.serverLevel().removeBlock(new BlockPos(27, TABLE_Y + 1, 0), false));
+            BlockPos mat = place(27, "ubesdelight:baking_mat_bamboo", ItemStack.EMPTY);
+            give(ItemStack.EMPTY, stack("rice_delight:pin", 1));
+            open(mat);
+            String name = "addon_" + ResourceLocation.parse(dough).getPath();
+            lay(mat, dough);
+            shot(name + "_laid");
+            roll(mat, name + "_rolling");
+            pause(1500);
+            shot(name + "_done");
+            report("addon " + dough, mat);
             close();
         }
     }
@@ -280,8 +323,11 @@ public final class PictureScript {
         point(pos, 8, 2, 3);
         pause(200);
         leftDown();
-        for (int i = 1; i <= DRAG_STEPS; i++) {
-            point(pos, 8, 2, 3 + 9F * i / DRAG_STEPS);
+        // One stroke is a roll on our mat; Hands-On Delight's wants the pin pushed to and fro.
+        int strokes = SecondCourse.hasMat() ? 1 : 8;
+        for (int i = 1; i <= DRAG_STEPS * strokes; i++) {
+            int step = i % (2 * DRAG_STEPS);
+            point(pos, 8, 2, 3 + 9F * Math.min(step, 2 * DRAG_STEPS - step) / DRAG_STEPS);
             pause(45);
             if (i == DRAG_STEPS / 3 && name != null) {
                 shot(name);
@@ -338,7 +384,7 @@ public final class PictureScript {
             MinecraftServer server = player.server;
             server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "time set 4000");
             server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "gamerule doDaylightCycle false");
-            for (int x = -11; x <= 15; x++) {
+            for (int x = -11; x <= 30; x++) {
                 player.serverLevel().setBlockAndUpdate(new BlockPos(x, TABLE_Y, 0), Blocks.SPRUCE_PLANKS.defaultBlockState());
             }
         });

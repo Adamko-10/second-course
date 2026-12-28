@@ -17,13 +17,19 @@ medley, and the feasts of addons that are built the same way) with an empty hand
 - Hold the left button and draw the knife along the dashed line. Or just click, and the knife cuts by itself.
 - The last slice needs no cut: click to take it.
 - Right click eats a slice, if you are hungry.
-- Works with all pies built on Farmer's Delight's pies, and with the vanilla cake (without candles).
+- Works with all pies built on Farmer's Delight's pies (such as the quiche of Ramadan Delight), and with the vanilla cake (without candles).
 
-**Roll dough on the baking mat** (only with Ube's Delight). Right click the mat with an empty hand, a rolling pin or an ingredient.
+**Roll dough on the baking mat** (only with Ube's Delight). Newer versions of Hands-On Delight bring their own station for the mat; then
+that one is used and ours steps aside. The dough recipes below work on both. With ours, right click the mat with an empty hand, a rolling pin or an ingredient.
 - Drag ingredients from the bottom of the screen onto the mat, or Shift + click them.
 - Hold the left button and drag up or down to roll. A short click is one roll.
 - Right click takes the last ingredient back.
 - The small pins at the side show how many rolls are left. The recipe book is on the left.
+
+**More to do with other mods** (each is optional)
+- [Rice Delight](https://www.curseforge.com/minecraft/mc-mods/rice-delight): its rolling pin works on the baking mat, and wheat dough rolls out into a tortilla wrap.
+- [New Year's Delight](https://www.curseforge.com/minecraft/mc-mods/new-years-delight-a-farmers-delight-add-on): knead soba dough on the baking mat.
+- [Ramadan Delight](https://www.curseforge.com/minecraft/mc-mods/ramadan-delight): serve bourek, knafeh and maqluba, cut the quiche, and roll bourek sheets on the baking mat.
 
 Sneak, or hold something else, and every block works as it always did.
 
@@ -50,7 +56,9 @@ Cakes of other mods do not open by themselves. If a knife cuts such a cake into 
 
 - `src/main`: the mod. One package per station: `mat`, `feast`, `slice` (both sides) and `client.mat`, `client.feast`,
   `client.slice`. Only the mat packages may name classes of Ube's Delight, and they are only loaded when it is installed.
-- `src/gametest`: automatic server tests (`gradlew runGameTestServer`, and with `-PwithoutUbes` without Ube's Delight).
+- `src/gametest`: automatic server tests (`gradlew runGameTestServer`, with `-PwithoutUbes` without Ube's Delight, and with
+  `-PwithoutAddons` without Rice Delight, New Year's Delight and Ramadan Delight; also with `-PnewHandsOn`, a Hands-On
+  Delight that has its own baking mat).
 - `src/shots`: a scripted client that plays every station and saves pictures in `run/shots/screenshots` (`gradlew runShots`).
 - Neither of the last two is in the released jar.
 
