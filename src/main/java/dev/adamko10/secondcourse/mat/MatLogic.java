@@ -9,6 +9,7 @@ import com.pockyl.diegesis.api.station.StationLogic;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
@@ -16,6 +17,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -32,6 +34,8 @@ public final class MatLogic implements StationLogic {
     static final int TICKS_BETWEEN_ROLLS = 5;
     /** How long a finished thing is seen over the mat before it goes to the player. */
     static final int TICKS_SHOWN = 14;
+    /** How long a finished thing that found no room stays out of reach, counted anew all the time the cook is at the mat. */
+    private static final int TICKS_LEFT_LYING = 40;
 
     /** More than this can't be written into an effect. */
     private static final int MOST_IN_ONE_STACK = 64;
@@ -121,16 +125,26 @@ public final class MatLogic implements StationLogic {
         sound(station, UbesDelightSounds.BLOCK_BAKING_MAT_REMOVE.get(), 0.5F, 0.8F);
     }
 
-    /** What does not fit is dropped at the player's feet. */
+    /**
+     * What does not fit is dropped at the player's feet. A creative player gets it too, although nothing was taken from them when
+     * they laid it down: it may be another player's, and the mat doesn't know whose.
+     */
     private static void give(Player player, ItemStack stack) {
-        if (player.hasInfiniteMaterials() && player.getInventory().contains(stack)) {
-            return; // It was never taken from them.
-        }
-        // A full creative inventory swallows what it is given.
-        boolean swallows = player.hasInfiniteMaterials() && player.getInventory().getFreeSlot() < 0;
-        if (swallows || !player.getInventory().add(stack)) {
+        if (isSwallowed(player, stack) || !player.getInventory().add(stack)) {
             player.drop(stack, false);
         }
+    }
+
+    /** In creative mode the game takes what does not fit all the same, and it is gone. */
+    private static boolean isSwallowed(Player player, ItemStack stack) {
+        Inventory inventory = player.getInventory();
+        if (!player.hasInfiniteMaterials() || inventory.getFreeSlot() >= 0) {
+            return false;
+        }
+        int room = Stream.concat(inventory.items.stream(), inventory.offhand.stream())
+                .filter(own -> ItemStack.isSameItemSameComponents(own, stack))
+                .mapToInt(own -> own.getMaxStackSize() - own.getCount()).sum();
+        return room < stack.getCount();
     }
 
     private void roll(StationContext station, Player player, BakingMatBlockEntityImpl mat) {
@@ -184,11 +198,15 @@ public final class MatLogic implements StationLogic {
         item.setPos(middle.x, middle.y + POP_HEIGHT, middle.z);
         item.setDeltaMovement(POP_SPEED);
         item.hasImpulse = true;
-        item.setPickUpDelay(TICKS_SHOWN);
+        // A little longer than it is shown, or the game's own pick-up could be faster than tick().
+        item.setPickUpDelay(TICKS_SHOWN + 2);
         servings.add(new Serving(item, cook, now + TICKS_SHOWN));
     }
 
-    /** Lays a whole recipe on the mat, or nothing at all when a part of it is missing. */
+    /**
+     * Lays a whole recipe on the mat, or nothing at all when a part of it is missing. What lay there is used first, straight from the
+     * mat, so it needs no room in the inventory; the rest of it goes to the player.
+     */
     private void fill(StationContext station, Player player, BakingMatBlockEntityImpl mat, ResourceLocation id) {
         RecipeHolder<BakingMatRecipeImpl> recipe =
                 MatRecipes.all(station.level()).stream().filter(one -> one.id().equals(id)).findFirst().orElse(null);
@@ -199,27 +217,43 @@ public final class MatLogic implements StationLogic {
             refuse(station, player, "finish_first");
             return;
         }
+        List<ItemStack> lifted = new ArrayList<>();
         while (!MatRecipes.isBare(mat)) {
-            give(player, mat.removeItem().copy());
+            lifted.add(mat.removeItem().copy());
         }
-        List<ItemStack> pieces = gather(player.getInventory().items, recipe.value().getIngredients(), player.hasInfiniteMaterials());
+        List<ItemStack> pieces = gather(lifted, player.getInventory().items, recipe.value().getIngredients(), player.hasInfiniteMaterials());
+        for (ItemStack stack : pieces) {
+            // Stacks have no equals of their own, so this asks for the very same one.
+            if (lifted.contains(stack)) {
+                mat.addItem(stack);
+            } else {
+                lay(player, mat, stack);
+            }
+        }
+        // A stack that was laid is used up by now.
+        lifted.stream().filter(stack -> !stack.isEmpty()).forEach(stack -> give(player, stack));
         if (pieces.isEmpty()) {
             refuse(station, player, "missing");
             return;
         }
-        pieces.forEach(stack -> lay(player, mat, stack));
         sound(station, UbesDelightSounds.BLOCK_BAKING_MAT_ADD.get(), 1.0F, 0.8F);
     }
 
-    /** For each ingredient the player's stack it comes from, or an empty list when one is missing. */
-    private static List<ItemStack> gather(List<ItemStack> inventory, List<Ingredient> wanted, boolean endless) {
-        int[] promised = new int[inventory.size()];
+    /**
+     * For each ingredient the stack it comes from, one of {@code lifted} or else the player's, or an empty list when one is missing.
+     * Only the player's own stacks can be {@code endless}.
+     */
+    private static List<ItemStack> gather(List<ItemStack> lifted, List<ItemStack> inventory, List<Ingredient> wanted, boolean endless) {
+        List<ItemStack> stacks = new ArrayList<>(lifted);
+        stacks.addAll(inventory);
+        int[] promised = new int[stacks.size()];
         List<ItemStack> pieces = new ArrayList<>();
         for (Ingredient ingredient : wanted) {
             int found = -1;
-            for (int slot = 0; slot < inventory.size() && found < 0; slot++) {
-                ItemStack stack = inventory.get(slot);
-                if (!stack.isEmpty() && ingredient.test(stack) && (endless || stack.getCount() > promised[slot])) {
+            for (int slot = 0; slot < stacks.size() && found < 0; slot++) {
+                ItemStack stack = stacks.get(slot);
+                boolean enough = stack.getCount() > promised[slot] || endless && slot >= lifted.size();
+                if (!stack.isEmpty() && ingredient.test(stack) && enough) {
                     found = slot;
                 }
             }
@@ -227,12 +261,15 @@ public final class MatLogic implements StationLogic {
                 return List.of();
             }
             promised[found]++;
-            pieces.add(inventory.get(found));
+            pieces.add(stacks.get(found));
         }
         return pieces;
     }
 
-    /** Hands over what was shown long enough. The item's own pick-up does it, so a full inventory leaves it lying there. */
+    /**
+     * Hands over what was shown long enough. The item's own pick-up does it, so a full inventory leaves it lying there. In creative
+     * mode it waits over the mat for room instead, because there the pick-up would swallow it.
+     */
     @Override
     public void tick(StationContext station) {
         long now = station.level().getGameTime();
@@ -240,10 +277,16 @@ public final class MatLogic implements StationLogic {
             if (now < serving.due()) {
                 return false;
             }
-            if (serving.item().isAlive() && station.users().contains(serving.cook())) {
-                serving.item().setNoPickUpDelay();
-                serving.item().playerTouch(serving.cook());
+            ItemEntity item = serving.item();
+            if (!item.isAlive() || !station.users().contains(serving.cook())) {
+                return true;
             }
+            if (isSwallowed(serving.cook(), item.getItem())) {
+                item.setPickUpDelay(TICKS_LEFT_LYING);
+                return false;
+            }
+            item.setNoPickUpDelay();
+            item.playerTouch(serving.cook());
             return true;
         });
     }
