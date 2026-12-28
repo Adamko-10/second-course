@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.1.0
 
 ### New
 - Rice Delight: its rolling pin works on the baking mat, and wheat dough rolls out into a tortilla wrap.
