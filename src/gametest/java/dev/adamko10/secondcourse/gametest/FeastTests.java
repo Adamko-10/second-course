@@ -6,6 +6,7 @@ import dev.adamko10.secondcourse.feast.Feast;
 import dev.adamko10.secondcourse.feast.FeastServing;
 import dev.adamko10.secondcourse.feast.FeastStation;
 import java.util.List;
+import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
@@ -214,11 +215,11 @@ public final class FeastTests {
         finish(helper, player);
     }
 
-    /** Every feast of Farmer's Delight, portion by portion to the end, against what the block says it serves. */
+    /** Every feast of Farmer's Delight and Ramadan Delight, portion by portion to the end, against what the block says it serves. */
     @GameTest(template = FoundationTests.PLATFORM)
     public static void everyFeastServesAllItsPortions(GameTestHelper helper) {
         for (Block block : BuiltInRegistries.BLOCK.stream().filter(FeastBlock.class::isInstance).toList()) {
-            if (!BuiltInRegistries.BLOCK.getKey(block).getNamespace().equals("farmersdelight")) {
+            if (!Set.of("farmersdelight", "ramadandelight").contains(BuiltInRegistries.BLOCK.getKey(block).getNamespace())) {
                 continue;
             }
             FeastBlock feast = (FeastBlock) block;

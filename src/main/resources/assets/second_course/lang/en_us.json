@@ -25,6 +25,8 @@
 
   "second_course.slice.title": "Pie and cake",
   "second_course.slice.hint": "Drag the knife along the line, or click to cut. Right-click to eat a slice.",
+  "second_course.slice.hint_wheel": "Drag the knife along the line, or click to cut.",
+  "second_course.slice.cut_first": "Cut a slice first, then eat it.",
   "second_course.slice.last": "Click to take the last slice.",
   "second_course.slice.no_knife": "You need a knife.",
   "second_course.slice.not_hungry": "You are not hungry.",
@@ -33,7 +35,7 @@
   "second_course.configuration.title": "Second Course",
   "second_course.configuration.only_own_world": "Open a world of your own to change these.",
   "second_course.configuration.mat": "Baking mat",
-  "second_course.configuration.mat.tooltip": "Roll on the baking mat by hand. Needs Ube's Delight.",
+  "second_course.configuration.mat.tooltip": "Roll on the baking mat by hand. Needs Ube's Delight. Does nothing if Hands-On Delight has its own baking mat.",
   "second_course.configuration.feast": "Feasts",
   "second_course.configuration.feast.tooltip": "Serve feasts by hand.",
   "second_course.configuration.slice": "Pies and cakes",

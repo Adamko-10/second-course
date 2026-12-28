@@ -1,0 +1,31 @@
+{
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "ubesdelight"
+    },
+    {
+      "type": "forge:mod_loaded",
+      "modid": "ramadandelight"
+    }
+  ],
+  "type": "ubesdelight:baking_mat",
+  "ingredients": [
+    {
+      "tag": "forge:dough"
+    },
+    {
+      "item": "minecraft:water_bucket"
+    }
+  ],
+  "processing_stages": [],
+  "result": [
+    {
+      "count": 3,
+      "item": "ramadandelight:bourek_sheet"
+    }
+  ],
+  "tool": {
+    "tag": "forge:tools/rolling_pins"
+  }
+}

@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.2.0
+
+### New
+- Rice Delight: its rolling pin works on the baking mat, and wheat dough rolls out into a tortilla wrap.
+- New Year's Delight: knead soba dough on the baking mat.
+- Ramadan Delight: roll bourek sheets on the baking mat. Its bourek, knafeh, maqluba and quiche are now tested with the stations.
+- Gobber Delight: cut the three gooey pies.
+- Undergarden Delight: cut its pies and serve the stuffed gloomgourd. Its regalium knife now cuts pies too.
+- Cheese Delight: cut the cheese wheels and the pizza.
+- Roll Delight: take the pieces from both roll medleys by hand.
+- Tinkers Delight: cut the cheesecake and the honey pie.
+- Unusual Delight: serve the dragon loaf and the snow head.
+- Soldier's Delight: its alloy knife now cuts pies.
+- Christmas Delight: knead gingerbread dough on the baking mat.
+
+### Changed
+- Baking mat: newer versions of Hands-On Delight have their own station for the mat. Ours now steps aside for it, so the two no longer
+  fight over the mat.
+
 ## 1.0.1
 
 ### Fixed

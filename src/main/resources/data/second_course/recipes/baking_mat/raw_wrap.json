@@ -1,0 +1,27 @@
+{
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "ubesdelight"
+    },
+    {
+      "type": "forge:mod_loaded",
+      "modid": "rice_delight"
+    }
+  ],
+  "type": "ubesdelight:baking_mat",
+  "ingredients": [
+    {
+      "item": "farmersdelight:wheat_dough"
+    }
+  ],
+  "processing_stages": [],
+  "result": [
+    {
+      "item": "rice_delight:raw_wrap"
+    }
+  ],
+  "tool": {
+    "tag": "forge:tools/rolling_pins"
+  }
+}
