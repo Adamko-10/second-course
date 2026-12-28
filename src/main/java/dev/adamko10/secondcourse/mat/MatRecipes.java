@@ -44,6 +44,19 @@ public final class MatRecipes {
         return (RecipeHolder<BakingMatRecipeImpl>) recipe;
     }
 
+    /** Whether both hold the very same recipes. A recipe that /reload changed still equals its old self, because only the names count. */
+    public static boolean areSame(List<? extends RecipeHolder<?>> some, List<? extends RecipeHolder<?>> others) {
+        if (some.size() != others.size()) {
+            return false;
+        }
+        for (int i = 0; i < some.size(); i++) {
+            if (some.get(i) != others.get(i)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     /** Half-rolled dough lies on the mat: the mat then neither takes nor gives anything until it is done. */
     public static boolean isRolling(BakingMatBlockEntityImpl mat) {
         return mat.getBlockState().getValue(BakingMatBlock.PROCESSING);
@@ -68,9 +81,14 @@ public final class MatRecipes {
         if (isBare(mat)) {
             return Optional.empty();
         }
-        return find(level, new RecipeWrapper(mat.getInventory()), last)
+        return find(level, new RecipeWrapper(mat.getInventory()), asItIsNow(level, last))
                 .filter(recipe -> !recipe.value().getResultList().isEmpty())
                 .map(recipe -> new Work(recipe, recipe.value().getResultList().getFirst().copy(), rollsLeft(recipe.value(), mat)));
+    }
+
+    /** The recipe of that name as it is now: after /reload {@code last} would still be the old one, and it would match first. */
+    private static RecipeHolder<BakingMatRecipeImpl> asItIsNow(Level level, RecipeHolder<BakingMatRecipeImpl> last) {
+        return last == null ? null : all(level).stream().filter(recipe -> recipe.id().equals(last.id())).findFirst().orElse(null);
     }
 
     private static Optional<RecipeHolder<BakingMatRecipeImpl>> find(Level level, RecipeWrapper lying, RecipeHolder<BakingMatRecipeImpl> last) {

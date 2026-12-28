@@ -19,7 +19,7 @@ public final class MatBook implements BookSource {
     @Override
     public List<BookPage> pages(StationView view) {
         var recipes = MatRecipes.all(view.level());
-        if (!recipes.equals(read)) {
+        if (!MatRecipes.areSame(recipes, read)) {
             read = recipes;
             pages = recipes.stream()
                     .filter(recipe -> !recipe.value().getResultList().isEmpty())

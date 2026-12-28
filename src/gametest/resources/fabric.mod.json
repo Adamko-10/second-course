@@ -11,6 +11,7 @@
       "dev.adamko10.secondcourse.gametest.TestFunctions"
     ]
   },
+  "mixins": ["second_course_tests.mixins.json"],
   "depends": {
     "second_course": "*",
     "fabric-gametest-api-v1": "*"

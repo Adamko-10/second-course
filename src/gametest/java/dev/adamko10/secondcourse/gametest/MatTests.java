@@ -19,8 +19,9 @@ public final class MatTests {
     private static final String POLVORONE = "ubesdelight:polvorone";
     private static final String RAW_POLVORONE = "ubesdelight:raw_polvorone";
 
-    private static void withUbes(GameTestHelper helper, Consumer<GameTestHelper> test) {
-        if (SecondCourse.hasUbesDelight()) {
+    /** Runs only where the mat is our station. */
+    private static void withOurMat(GameTestHelper helper, Consumer<GameTestHelper> test) {
+        if (SecondCourse.hasMat()) {
             test.accept(helper);
         } else {
             helper.succeed();
@@ -43,7 +44,7 @@ public final class MatTests {
 
     @GameTest
     public void matOpensForTheRightHands(GameTestHelper outer) {
-        withUbes(outer, helper -> {
+        withOurMat(outer, helper -> {
             MatTable table = new MatTable(helper);
             FakePlayer player = table.passerBy();
             helper.assertTrue(table.opensFor(player), "An empty hand opens the mat");
@@ -62,7 +63,7 @@ public final class MatTests {
 
     @GameTest
     public void matKnowsEveryRecipe(GameTestHelper outer) {
-        withUbes(outer, helper -> {
+        withOurMat(outer, helper -> {
             MatTable table = new MatTable(helper);
             helper.assertTrue(table.recipes() >= 20, "Only " + table.recipes() + " recipes were read");
             List<String> wrong = table.recipesNotFound();
@@ -75,8 +76,22 @@ public final class MatTests {
     }
 
     @GameTest
+    public void matReadsRecipesAnewAfterAReload(GameTestHelper outer) {
+        withOurMat(outer, helper -> {
+            MatTable table = new MatTable(helper);
+            FakePlayer cook = table.cook(new ItemStack(Items.WHEAT, 3));
+            for (int i = 0; i < 3; i++) {
+                table.put(cook, 1);
+            }
+            helper.assertTrue(table.worksWithReloadedRecipe(), "The recipe from before the reload is still used");
+            helper.assertTrue(table.noticesReload(), "The recipe book would not notice a reload");
+            helper.succeed();
+        });
+    }
+
+    @GameTest
     public void matBreadTakesOneRoll(GameTestHelper outer) {
-        withUbes(outer, helper -> {
+        withOurMat(outer, helper -> {
             MatTable table = new MatTable(helper);
             FakePlayer cook = table.cook(new ItemStack(Items.WHEAT, 5), MatTable.pin());
             for (int i = 0; i < 3; i++) {
@@ -99,7 +114,7 @@ public final class MatTests {
 
     @GameTest
     public void matDoughGoesThroughItsStages(GameTestHelper outer) {
-        withUbes(outer, helper -> {
+        withOurMat(outer, helper -> {
             MatTable table = new MatTable(helper);
             FakePlayer cook = table.cook(of(RAW_POLVORONE, 4), MatTable.pin());
             for (int i = 0; i < 4; i++) {
@@ -128,7 +143,7 @@ public final class MatTests {
 
     @GameTest
     public void matDropsRollsThatAreTooFast(GameTestHelper outer) {
-        withUbes(outer, helper -> {
+        withOurMat(outer, helper -> {
             MatTable table = new MatTable(helper);
             FakePlayer cook = table.cook(of(RAW_POLVORONE, 4), MatTable.pin());
             for (int i = 0; i < 4; i++) {
@@ -145,7 +160,7 @@ public final class MatTests {
 
     @GameTest
     public void matNeedsARollingPin(GameTestHelper outer) {
-        withUbes(outer, helper -> {
+        withOurMat(outer, helper -> {
             MatTable table = new MatTable(helper);
             FakePlayer cook = table.cook(new ItemStack(Items.WHEAT, 3), of("farmersdelight:iron_knife", 1), new ItemStack(Items.STICK));
             for (int i = 0; i < 3; i++) {
@@ -160,7 +175,7 @@ public final class MatTests {
 
     @GameTest
     public void matTakesOnlyWhatItHasRecipesFor(GameTestHelper outer) {
-        withUbes(outer, helper -> {
+        withOurMat(outer, helper -> {
             MatTable table = new MatTable(helper);
             FakePlayer cook = table.cook(new ItemStack(Items.COBBLESTONE, 3), new ItemStack(Items.WHEAT, 12));
             table.put(cook, 1);
@@ -185,7 +200,7 @@ public final class MatTests {
 
     @GameTest
     public void matTakesFromTheCursorAndGivesBack(GameTestHelper outer) {
-        withUbes(outer, helper -> {
+        withOurMat(outer, helper -> {
             MatTable table = new MatTable(helper);
             FakePlayer cook = table.cook();
             cook.inventoryMenu.setCarried(new ItemStack(Items.WHEAT, 2));
@@ -206,7 +221,7 @@ public final class MatTests {
 
     @GameTest
     public void matWithAGapStillGivesBack(GameTestHelper outer) {
-        withUbes(outer, helper -> {
+        withOurMat(outer, helper -> {
             MatTable table = new MatTable(helper);
             FakePlayer cook = table.cook(new ItemStack(Items.WHEAT, 3));
             for (int i = 0; i < 3; i++) {
@@ -222,7 +237,7 @@ public final class MatTests {
 
     @GameTest
     public void matLosesNothingWithAFullInventory(GameTestHelper outer) {
-        withUbes(outer, helper -> {
+        withOurMat(outer, helper -> {
             MatTable table = new MatTable(helper);
             FakePlayer cook = table.cook(new ItemStack(Items.WHEAT, 4), MatTable.pin());
             for (int i = 0; i < 4; i++) {
@@ -244,9 +259,36 @@ public final class MatTests {
         });
     }
 
+    /** In creative mode a full inventory swallows what it is given: the bread must wait for room. */
+    @GameTest
+    public void matKeepsTheBreadForAFullCreativePlayer(GameTestHelper outer) {
+        withOurMat(outer, helper -> {
+            MatTable table = new MatTable(helper);
+            FakePlayer cook = table.cook(new ItemStack(Items.WHEAT, 3), MatTable.pin());
+            cook.setGameMode(GameType.CREATIVE);
+            for (int i = 0; i < 3; i++) {
+                table.put(cook, 1);
+            }
+            cook.getInventory().setItem(0, new ItemStack(Items.COBBLESTONE, 64));
+            fillWithStones(cook, 3);
+            table.roll(cook);
+            helper.runAfterDelay(HANDED_OVER, () -> {
+                int bread = table.dropped(Items.BREAD);
+                helper.assertTrue(bread == 1 || bread == 2, "The bread that does not fit stays in the world, got " + bread);
+                cook.getInventory().setItem(0, ItemStack.EMPTY);
+            });
+            helper.runAfterDelay(HANDED_OVER + NEXT_ROLL, () -> {
+                int bread = cook.getInventory().countItem(Items.BREAD);
+                helper.assertTrue(bread == 1 || bread == 2, "The bread comes as soon as there is room, got " + bread);
+                check(helper, table.dropped(Items.BREAD), 0, "bread left lying");
+                helper.succeed();
+            });
+        });
+    }
+
     @GameTest
     public void matGivesTheBucketBack(GameTestHelper outer) {
-        withUbes(outer, helper -> {
+        withOurMat(outer, helper -> {
             MatTable table = new MatTable(helper);
             FakePlayer cook = table.cook(new ItemStack(Items.WATER_BUCKET), new ItemStack(Items.WHEAT, 3), MatTable.pin());
             table.put(cook, 1);
@@ -267,7 +309,7 @@ public final class MatTests {
 
     @GameTest
     public void matSharedByTwoPlayers(GameTestHelper outer) {
-        withUbes(outer, helper -> {
+        withOurMat(outer, helper -> {
             MatTable table = new MatTable(helper);
             FakePlayer first = table.cook(new ItemStack(Items.WHEAT, 2), MatTable.pin());
             FakePlayer second = table.cook(new ItemStack(Items.WHEAT, 2), MatTable.pin());
@@ -296,20 +338,25 @@ public final class MatTests {
 
     @GameTest
     public void matCreativePlayerKeepsTheirThings(GameTestHelper outer) {
-        withUbes(outer, helper -> {
+        withOurMat(outer, helper -> {
             MatTable table = new MatTable(helper);
             FakePlayer cook = table.cook(new ItemStack(Items.WHEAT, 3), MatTable.pin());
-            FakePlayer other = table.cook(new ItemStack(Items.EGG, 1));
+            FakePlayer other = table.cook(new ItemStack(Items.EGG, 1), new ItemStack(Items.WHEAT, 1));
             cook.setGameMode(GameType.CREATIVE);
             table.put(cook, 1);
             table.put(cook, 1);
             check(helper, cook.getInventory().countItem(Items.WHEAT), 3, "wheat of a creative player");
             table.take(cook);
-            check(helper, cook.getInventory().countItem(Items.WHEAT), 3, "wheat of a creative player after taking one back");
-            // What somebody else laid down is really given.
+            check(helper, cook.getInventory().countItem(Items.WHEAT), 4, "wheat of a creative player after taking one back");
+            // What somebody else laid down is really given, also when the creative player has the same already.
             table.put(other, 1);
             table.take(cook);
             check(helper, table.everywhere(Items.EGG, cook, other), 1, "eggs in all");
+            table.put(other, 2);
+            int wheat = table.everywhere(Items.WHEAT, cook, other);
+            table.take(cook);
+            check(helper, table.lying(), 1, "wheat on the mat after taking the other player's");
+            check(helper, table.everywhere(Items.WHEAT, cook, other), wheat, "wheat in all after taking the other player's");
             table.put(cook, 1);
             table.put(cook, 1);
             table.roll(cook);
@@ -323,7 +370,7 @@ public final class MatTests {
 
     @GameTest
     public void matBookLaysARecipeOrNothing(GameTestHelper outer) {
-        withUbes(outer, helper -> {
+        withOurMat(outer, helper -> {
             MatTable table = new MatTable(helper);
             FakePlayer cook = table.cook(new ItemStack(Items.WHEAT, 4), new ItemStack(Items.EGG, 1));
             table.fill(cook, "ubesdelight:baking_mat/bread_from_baking_mat");
@@ -340,9 +387,39 @@ public final class MatTests {
         });
     }
 
+    /** What already lies on the mat needs no room in the inventory to be laid again. */
+    @GameTest
+    public void matBookUsesWhatLiesThereWithAFullInventory(GameTestHelper outer) {
+        withOurMat(outer, helper -> {
+            MatTable table = new MatTable(helper);
+            FakePlayer cook = table.cook(new ItemStack(Items.WHEAT, 3));
+            for (int i = 0; i < 3; i++) {
+                table.put(cook, 1);
+            }
+            fillWithStones(cook, 0);
+            table.fill(cook, "ubesdelight:baking_mat/bread_from_baking_mat");
+            check(helper, table.lying(), 3, "wheat laid again for bread");
+            check(helper, table.dropped(Items.WHEAT), 0, "wheat on the floor");
+            // Two wheat stay, the egg's place is free for the third.
+            cook.getInventory().setItem(1, new ItemStack(Items.EGG));
+            table.fill(cook, "ubesdelight:baking_mat/raw_pasta_from_egg_from_baking_mat");
+            check(helper, table.lying(), 3, "things laid for pasta");
+            check(helper, cook.getInventory().countItem(Items.EGG), 0, "eggs left");
+            check(helper, cook.getInventory().countItem(Items.WHEAT), 1, "wheat given back");
+            check(helper, table.everywhere(Items.WHEAT, cook), 3, "wheat in all");
+            // A creative player's own wheat never runs out, what lay on the mat is still laid only once.
+            cook.setGameMode(GameType.CREATIVE);
+            table.fill(cook, "ubesdelight:baking_mat/bread_from_baking_mat");
+            check(helper, table.lying(), 3, "wheat laid by a creative player");
+            check(helper, table.everywhere(Items.EGG, cook), 1, "eggs in all");
+            check(helper, cook.getInventory().countItem(Items.WHEAT), 1, "wheat a creative player keeps");
+            helper.succeed();
+        });
+    }
+
     @GameTest
     public void matPinBreaksAfterItsLastRoll(GameTestHelper outer) {
-        withUbes(outer, helper -> {
+        withOurMat(outer, helper -> {
             MatTable table = new MatTable(helper);
             ItemStack pin = MatTable.pin();
             pin.setDamageValue(pin.getMaxDamage() - 1);
