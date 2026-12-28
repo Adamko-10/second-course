@@ -126,13 +126,14 @@ public final class SliceTests implements FabricGameTest {
         helper.succeed();
     }
 
-    /** A machine right above the cake clicks the exact middle of its top, and that is the middle of the block too. */
+    /** A machine right above the cake clicks the exact middle of its top, and that is the middle of the block too. It stands on the cake as above. */
     @GameTest(template = FoundationTests.PLATFORM)
     public static void aMachineStillCutsTheCake(GameTestHelper helper) {
         helper.setBlock(TABLE, Blocks.CAKE);
         FakePlayer machine = TestPlayers.at(helper, TABLE);
         machine.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.IRON_KNIFE.get()));
         BlockPos pos = helper.absolutePos(TABLE);
+        machine.moveTo(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5);
         BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false);
         machine.gameMode.useItemOn(machine, helper.getLevel(), machine.getMainHandItem(), InteractionHand.MAIN_HAND, hit);
         assertGoneSlices(helper, 1);
