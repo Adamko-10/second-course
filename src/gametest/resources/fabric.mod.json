@@ -12,12 +12,14 @@
       "dev.adamko10.secondcourse.gametest.FeastTests",
       "dev.adamko10.secondcourse.gametest.SliceTests",
       "dev.adamko10.secondcourse.gametest.MatTests",
+      "dev.adamko10.secondcourse.gametest.AddonDoughTests",
       "dev.adamko10.secondcourse.gametest.RollGestureTests",
       "dev.adamko10.secondcourse.gametest.SceneTests",
       "dev.adamko10.secondcourse.gametest.ConfigTests",
       "dev.adamko10.secondcourse.client.slice.CutPlanTests"
     ]
   },
+  "mixins": ["second_course_tests.mixins.json"],
   "depends": {
     "second_course": "*",
     "fabric-gametest-api-v1": "*"

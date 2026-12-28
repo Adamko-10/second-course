@@ -1,0 +1,27 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "ubesdelight",
+        "newyearsdelight"
+      ]
+    }
+  ],
+  "type": "ubesdelight:baking_mat",
+  "ingredients": [
+    "newyearsdelight:soba_flour",
+    "newyearsdelight:soba_flour",
+    "farmersdelight:wheat_dough"
+  ],
+  "processing_stages": [],
+  "result": [
+    {
+      "item": {
+        "count": 1,
+        "id": "newyearsdelight:soba_dough"
+      }
+    }
+  ],
+  "tool": "#c:tools/rolling_pin"
+}
