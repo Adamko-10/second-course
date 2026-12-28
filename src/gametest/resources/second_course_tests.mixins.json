@@ -1,0 +1,11 @@
+{
+  "required": true,
+  "package": "dev.adamko10.secondcourse.mixin.test",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "CakeClicksMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

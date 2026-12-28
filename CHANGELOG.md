@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.0.1
+
+### Fixed
+- The game no longer crashes when you right click a cake on a server that doesn't have Second Course.
+- A machine right above a cake cuts it again.
+- Recipe book at the baking mat: with a full inventory, ingredients that already lie on the mat are used instead of falling to the floor.
+- Baking mat: a creative player no longer deletes ingredients another player laid there. They now also get back their own.
+- Baking mat: with a full inventory in creative mode the finished food waits over the mat for room instead of vanishing.
+- Baking mat: after `/reload` the recipe book, the result and the number of rolls are up to date.
+- Feasts: the full bowl also leaves the dish on a slow connection.
+
 ## 1.0.0
 
 Second Course is made new from the start.
