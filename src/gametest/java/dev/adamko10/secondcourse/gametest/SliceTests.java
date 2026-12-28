@@ -87,6 +87,20 @@ public final class SliceTests {
         helper.succeed();
     }
 
+    /** A machine right above the cake clicks the exact middle of its top, and that is the middle of the block too. */
+    @GameTest(structure = FoundationTests.PLATFORM, maxTicks = FoundationTests.TICKS)
+    public void aMachineStillCutsTheCake(GameTestHelper helper) {
+        helper.setBlock(TABLE, Blocks.CAKE);
+        FakePlayer machine = TestPlayers.at(helper, TABLE);
+        machine.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.IRON_KNIFE.get()));
+        BlockPos pos = helper.absolutePos(TABLE);
+        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false);
+        machine.gameMode.useItemOn(machine, helper.getLevel(), machine.getMainHandItem(), InteractionHand.MAIN_HAND, hit);
+        assertGoneSlices(helper, 1);
+        assertFloor(helper, 1);
+        helper.succeed();
+    }
+
     @GameTest(structure = FoundationTests.PLATFORM, maxTicks = FoundationTests.TICKS)
     public void onlyAKnifeOpens(GameTestHelper helper) {
         FakePlayer player = cook(helper, ModBlocks.APPLE_PIE.get());
@@ -206,7 +220,7 @@ public final class SliceTests {
     /** Puts {@code block} on the table and a player with a knife in the hand before it. */
     private static FakePlayer cook(GameTestHelper helper, Block block) {
         helper.setBlock(TABLE, block);
-        FakePlayer player = TestPlayers.at(helper, TABLE);
+        FakePlayer player = TestPlayers.person(helper, TABLE);
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.IRON_KNIFE.get()));
         return player;
     }
