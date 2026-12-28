@@ -65,7 +65,12 @@ final class ServingHand {
 
     /** The server served: the container leaves full as soon as it has touched the food. */
     void filled() {
-        full = true;
+        if (dip == NO_DIP) {
+            // The answer took longer than the dip, over a slow connection.
+            away = AWAY_SECONDS;
+        } else {
+            full = true;
+        }
     }
 
     /** {@code carried}: the container on the cursor, empty if it holds none; {@code freeHand}: the cursor holds nothing at all. */

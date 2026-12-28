@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Optional;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.level.Level;
 
 /** What can be rolled, read from the recipe manager each time, so data packs and other mods count too. */
@@ -29,6 +30,19 @@ public final class MatRecipes {
 
     public static List<BakingMatRecipeImpl> all(Level level) {
         return level.getRecipeManager().getAllRecipesFor(UbesDelightRecipeTypesImpl.BAKING_MAT.get());
+    }
+
+    /** Whether both hold the very same recipes. A recipe that /reload changed still equals its old self, because only the names count. */
+    public static boolean areSame(List<? extends Recipe<?>> some, List<? extends Recipe<?>> others) {
+        if (some.size() != others.size()) {
+            return false;
+        }
+        for (int i = 0; i < some.size(); i++) {
+            if (some.get(i) != others.get(i)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /** Half-rolled dough lies on the mat: the mat then neither takes nor gives anything until it is done. */
